@@ -9,6 +9,7 @@
       <th class="stations" scope="col">Stations</th>
       <th class="per" scope="col">Per station</th>
       <th class="queue" scope="col">Queue</th>
+      <th class="disc" scope="col">Disc</th>
     </tr>
   </thead>
   <tbody>
@@ -47,16 +48,37 @@
               type="button"
               class="link"
               [attr.aria-label]="'Delete ' + track.title + ' from library'"
-              (click)="library.remove(track.id)"
+              (click)="library.remove(track.id); collection.remove(trackKey(track.id))"
             >
               Delete
+            </button>
+          }
+        </td>
+        <td class="disc">
+          @if (collection.has(trackKey(track.id))) {
+            <button
+              type="button"
+              class="link"
+              [attr.aria-label]="'Take ' + track.title + ' off your disc'"
+              (click)="collection.remove(trackKey(track.id))"
+            >
+              On disc ✓
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="link strong"
+              [attr.aria-label]="'Add ' + track.title + ' to your disc'"
+              (click)="collection.addTrack(track)"
+            >
+              To disc
             </button>
           }
         </td>
       </tr>
     } @empty {
       <tr>
-        <td class="empty" colspan="7">{{ library.isLoading() ? 'Loading the library…' : 'The library is empty.' }}</td>
+        <td class="empty" colspan="8">{{ library.isLoading() ? 'Loading the library…' : 'The library is empty.' }}</td>
       </tr>
     }
   </tbody>

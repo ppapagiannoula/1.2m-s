@@ -1,0 +1,88 @@
+@use 'mixins' as m;
+
+:host {
+  display: block;
+  flex: none;
+}
+
+button {
+  @include m.button-reset;
+  @include m.focus-ring;
+  position: relative;
+  display: block;
+  width: var(--art, 48px);
+  height: var(--art, 48px);
+  background: var(--tint);
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+// An ink bead with a play triangle, pause bars while playing.
+.badge {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform var(--motion-fast);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 6px 5px 6px 8px;
+    background: var(--paper);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+}
+
+button:not(:disabled):hover .badge {
+  transform: scale(1.15);
+}
+
+.playing .badge::after,
+.loading .badge::after {
+  inset: 6px 7px;
+  clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0);
+}
+
+.loading .badge {
+  animation: pulse 900ms ease-in-out infinite alternate;
+}
+
+.error {
+  outline: 1px solid var(--accent);
+}
+
+// Progress of the preview along the bottom edge.
+button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: calc(var(--progress) * 100%);
+  height: 2px;
+  background: var(--ink);
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading .badge {
+    animation: none;
+  }
+}

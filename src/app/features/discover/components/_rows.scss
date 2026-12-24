@@ -1,0 +1,47 @@
+@use 'mixins' as m;
+
+// Ruled rows shared by the search results and the collection.
+@mixin rows {
+  .rows {
+    margin-top: var(--unit);
+
+    > li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-block: var(--unit);
+      border-bottom: 1px solid var(--rule);
+      animation: row-in var(--motion-lid) both;
+    }
+  }
+
+  .text {
+    display: block;
+    flex: 1;
+    min-width: 0;
+
+    > * {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .quiet {
+    opacity: 0.65;
+  }
+
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rows > li {
+      animation: none;
+    }
+  }
+}

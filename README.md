@@ -8,12 +8,12 @@ Design: [Figma](https://www.figma.com/design/DIuWABpMhk5qlZRYMT9y9x/1.2-m-s?node
 
 Needs Node 24 (or 20.19+ / 22.12+).
 
-| Task | Command |
-| --- | --- |
-| Install | `npm install` |
-| Develop, at http://localhost:4200 | `npm start` |
-| Test | `npm test` |
-| Production build, into `dist/` | `npm run build` |
+| Task                              | Command         |
+| --------------------------------- | --------------- |
+| Install                           | `npm install`   |
+| Develop, at http://localhost:4200 | `npm start`     |
+| Test                              | `npm test`      |
+| Production build, into `dist/`    | `npm run build` |
 
 ## What works
 
@@ -21,8 +21,11 @@ Needs Node 24 (or 20.19+ / 22.12+).
 - Import MP3 files (picker or drag and drop) or a direct audio URL. Imports are kept in IndexedDB and never uploaded.
 - Ten-band equalizer with preamp on the Web Audio API: nine presets and an editable Custom curve.
 - Queue: add or remove tracks in the Library table. Light and dark themes. Ctrl+G shows the design grid. Space plays or pauses.
+- **Your disc** (section 05): a playlist mixing Apple Music songs and your library tracks ("To disc" in the Library table). Reorder, name it, add a note and a cover, and copy a share link.
+- **Apple Music search:** songs, albums and artists, with 30-second previews that play on the main disc.
+- **Stations:** play or loop a sixth of the track, with the lid.
 
-Not built yet: Spotify, Apple Music, playlist screens and share links. `PlaylistService` and `MusicProvider` are the starting points.
+Not built yet: Spotify, full-song Apple Music playback, multiple saved playlists. `PlaylistService` and `MusicProvider` are the starting points.
 
 ## Structure
 
@@ -33,6 +36,7 @@ src/app/
   features/
     player/    AudioPlayerService, PlaybackService, disc, transport, volume, page
     library/   MusicLibraryService, IndexedDB store, providers, playlists, list, table, import
+    discover/  Apple catalog search, preview player, collection
     equalizer/ presets, EqualizerService, bead plot, gallery
     disc-story/ "The disc" and "Stations" sections
 src/styles/    design tokens, themes, mixins, breakpoints
@@ -47,6 +51,17 @@ public/        fonts and exported Figma artwork
 - **Object URLs** are created and revoked only by `MusicLibraryService`.
 - **Theming:** components use `--paper`, `--ink`, `--accent`, `--rule` and `--tint`. Edit the palette in `src/styles/_colors.scss`, type in `_typography.scss`, spacing in `_variables.scss`.
 - **Preset names** follow Figma: Flat (normal), Bass (bass boost), Tech (techno). Classical and Custom are additions from the brief.
+
+## Apple Music search
+
+Uses the public [iTunes Search API](https://performance-partners.apple.com/search-api): no key, no backend, called from the browser. Search text is sent to Apple.
+
+- Apple allows about 20 calls a minute. Typing is debounced, answers are cached in memory and the client stops at the limit.
+- Apple's terms allow previews only to promote its store: streamed, never saved, shown with a store link and "provided courtesy of iTunes". So previews play beside their link and never enter the library, queue or equalizer.
+- The official "Listen on Apple Music" badge (`public/badges/`, from Apple's marketing tools, unaltered) sits in the bar shown while a preview plays.
+- **Sharing** needs no server: the disc is encoded in the link after `#`, at most 40 tracks, never audio. Once published, the host must serve `index.html` for `/disc`.
+- Full-song playback would need MusicKit: a paid Apple Developer account, a developer token signed on a server, and listeners with an Apple Music subscription.
+- Another catalog: implement `MusicCatalog` (`features/discover/models/catalog.ts`) and swap the provider in `app.config.ts`.
 
 ## Extending
 
@@ -68,5 +83,5 @@ Streaming services add limits: Spotify and Apple Music do not expose raw audio, 
 
 ## Credits
 
-- Music: Riding Alone For Thousands Of Miles, *Brick City Love Song* (Bad Panda 018), [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Non-commercial use only.
+- Music: Riding Alone For Thousands Of Miles, _Brick City Love Song_ (Bad Panda 018), [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Non-commercial use only.
 - Font: Roboto Flex, SIL Open Font License (`public/fonts/LICENSE-roboto-flex.txt`).

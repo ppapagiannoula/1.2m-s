@@ -15,6 +15,9 @@ import { AppearanceService } from '../../../core/services/appearance.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { clock, spokenTime, trackWord } from '../../../core/utils/format';
 import { Pill } from '../../../shared/components/pill';
+import { CollectionService } from '../../discover/services/collection.service';
+import { PreviewPlayerService } from '../../discover/services/preview-player.service';
+import { DiscoverSection } from '../../discover/components/discover-section';
 import { DiscSection } from '../../disc-story/components/disc-section';
 import { StationsSection } from '../../disc-story/components/stations-section';
 import { EqCompact } from '../../equalizer/components/eq-compact';
@@ -38,6 +41,7 @@ import { PlaybackService } from '../services/playback.service';
     AddAudio,
     Disc,
     DiscSection,
+    DiscoverSection,
     DropZone,
     EqCompact,
     EqGallery,
@@ -58,20 +62,30 @@ export class PlayerPage {
   protected readonly library = inject(MusicLibraryService);
   protected readonly appearance = inject(AppearanceService);
   private readonly notifications = inject(NotificationService);
+  protected readonly preview = inject(PreviewPlayerService);
+  private readonly collection = inject(CollectionService);
+  protected readonly mixCount = computed(() => this.collection.items().length);
 
   private readonly first = viewChild.required<ElementRef<HTMLElement>>('first');
   private readonly columnWidth = signal(0);
   protected readonly gridSpec = computed(() => `12 columns of ${this.columnWidth()} · gutter 20 · margin 20`);
 
   protected readonly discState = computed((): DiscState => {
+    if (this.preview.song()) return this.preview.duration() ? 'ready' : 'loading';
     if (this.playback.lidOpen()) return 'lidOpen';
     if (this.playback.discLoading()) return 'loading';
     if (!this.player.track()) return 'empty';
     return this.player.status() === 'loading' && this.player.currentTime() === 0 ? 'loading' : 'ready';
   });
 
-  protected readonly time = computed(() => `${clock(this.player.currentTime())} / ${clock(this.player.duration())}`);
+  // While a store preview plays, the disc and the figures follow it.
+  protected readonly discTime = computed(() => (this.preview.song() ? this.preview.time() : this.player.currentTime()));
+  protected readonly discDuration = computed(() =>
+    this.preview.song() ? this.preview.duration() : this.player.duration(),
+  );
+  protected readonly time = computed(() => `${clock(this.discTime())} / ${clock(this.discDuration())}`);
   protected readonly remaining = computed(() => {
+    if (this.preview.song()) return `${spokenTime(this.discDuration() - this.discTime())} of preview left`;
     if (this.player.status() === 'loading') return 'Loading audio…';
     return `${spokenTime(this.player.remaining())} remaining`;
   });
@@ -95,6 +109,16 @@ export class PlayerPage {
       const message = this.player.error();
       if (message) untracked(() => this.notifications.error(message));
     });
+  }
+
+  protected toggle(): void {
+    if (this.preview.song()) this.preview.stop();
+    else this.playback.toggle();
+  }
+
+  protected skip(step: 'previous' | 'next' | 'stop'): void {
+    this.preview.stop();
+    this.playback[step]();
   }
 
   protected measure(): void {

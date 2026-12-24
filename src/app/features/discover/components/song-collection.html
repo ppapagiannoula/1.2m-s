@@ -1,0 +1,83 @@
+<header>
+  <h3 class="label">Your disc</h3>
+  @if (collection.items().length; as count) {
+    <p class="label">
+      {{ count }} {{ count === 1 ? 'track' : 'tracks' }}, {{ shortClock(collection.totalDuration()) }}
+    </p>
+  }
+</header>
+<p class="visually-hidden" role="status">{{ announcement() }}</p>
+
+@if (collection.items().length) {
+  <ol class="rows">
+    @for (item of collection.items(); track item.key; let i = $index, first = $first, last = $last) {
+      <li
+        draggable="true"
+        [class.dragged]="dragged() === item.key"
+        (dragstart)="dragStart($event, item.key)"
+        (dragover)="dragOver($event)"
+        (drop)="drop($event, i)"
+        (dragend)="dragged.set(null)"
+        animate.leave="leaving"
+      >
+        <span class="number">{{ roman(i + 1) }}</span>
+        @if (item.kind === 'apple') {
+          <app-preview-button [song]="item.song" />
+        } @else {
+          <button
+            type="button"
+            class="play"
+            [attr.aria-label]="'Play ' + item.title + ' on the disc'"
+            (click)="playback.playTrack(item.trackId)"
+          >
+            <span aria-hidden="true"></span>
+          </button>
+        }
+        <div class="text">
+          <p class="strong">{{ itemTitle(item) }}</p>
+          <p>{{ itemArtist(item) }}</p>
+          @if (item.kind === 'library') {
+            <p class="quiet">From your library</p>
+          } @else if (item.song.storeUrl) {
+            <a
+              class="link quiet"
+              target="_blank"
+              rel="noopener noreferrer"
+              [href]="item.song.storeUrl"
+              [attr.aria-label]="'Open ' + item.song.title + ' in Apple Music (new tab)'"
+              >Apple Music ↗</a
+            >
+          }
+        </div>
+        <div class="controls">
+          <button
+            type="button"
+            [disabled]="first"
+            [attr.aria-label]="'Move ' + itemTitle(item) + ' up'"
+            (click)="move(item, i - 1)"
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            [disabled]="last"
+            [attr.aria-label]="'Move ' + itemTitle(item) + ' down'"
+            (click)="move(item, i + 1)"
+          >
+            ↓
+          </button>
+          <button type="button" [attr.aria-label]="'Remove ' + itemTitle(item)" (click)="remove(item)">×</button>
+        </div>
+      </li>
+    }
+  </ol>
+} @else {
+  <p class="message">
+    Nothing on your disc yet. Add songs from the search, or press “To disc” on a track in your
+    <a class="link strong" href="#library">library</a>.
+  </p>
+}
+
+@if (collection.items().length) {
+  <app-share-disc />
+}

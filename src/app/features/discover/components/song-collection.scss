@@ -1,0 +1,86 @@
+@use 'mixins' as m;
+@use './rows' as r;
+
+:host {
+  display: block;
+  --art: 36px;
+}
+
+@include r.rows;
+
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gutter);
+}
+
+.message {
+  margin-top: 24px;
+}
+
+li {
+  cursor: grab;
+}
+
+.dragged {
+  opacity: 0.4;
+}
+
+.leaving {
+  transition:
+    opacity var(--motion-fast),
+    transform var(--motion-fast);
+  opacity: 0;
+  transform: translateX(12px);
+}
+
+// A library track: the same square as artwork, with a disc glyph.
+.play {
+  @include m.button-reset;
+  @include m.focus-ring;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--art);
+  height: var(--art);
+  background: var(--tint);
+
+  span {
+    @include m.bead(20px);
+    background: radial-gradient(circle, var(--paper) 2px, var(--ink) 3px);
+  }
+}
+
+.number {
+  width: 20px;
+  flex: none;
+}
+
+.controls {
+  display: flex;
+  flex: none;
+
+  button {
+    @include m.button-reset;
+    @include m.focus-ring(-2px);
+    width: var(--control-size);
+    height: var(--control-size);
+    border-radius: 50%;
+    text-align: center;
+
+    &:hover:not(:disabled) {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.25;
+    }
+
+    @media (pointer: coarse) {
+      width: 36px;
+      height: 36px;
+    }
+  }
+}

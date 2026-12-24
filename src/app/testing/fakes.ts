@@ -1,4 +1,5 @@
 import { Track } from '../core/models/track';
+import { CatalogSong } from '../features/discover/models/catalog';
 import { StoredTrack } from '../features/library/services/track-store';
 
 /** Just enough of HTMLAudioElement for AudioPlayerService. */
@@ -57,4 +58,15 @@ export const track = (id: string, duration = 240): Track => ({
   duration,
   url: `https://example.org/${id}.mp3`,
   origin: 'sample',
+});
+
+export const song = (id: number): CatalogSong => ({
+  id,
+  title: `Song ${id}`,
+  artist: 'Artist',
+  album: 'Album',
+  duration: 200,
+  artworkUrl: '',
+  previewUrl: `https://example.org/${id}.m4a`,
+  storeUrl: `https://example.org/${id}`,
 });

@@ -1,0 +1,87 @@
+@use 'mixins' as m;
+
+main {
+  @include m.page-grid;
+  align-content: start;
+  row-gap: var(--section-gap);
+  padding-block: var(--margin) calc(var(--section-gap) * 2);
+}
+
+header,
+.intro,
+.tracks {
+  grid-column: 1 / -1;
+}
+
+.intro {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: var(--unit);
+
+  app-disc {
+    justify-self: center;
+    width: min(307px, 100%);
+  }
+}
+
+.cover {
+  width: 96px;
+  height: 96px;
+}
+
+.note {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+ol {
+  margin-top: var(--unit);
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: var(--unit);
+  border-bottom: 1px solid var(--rule);
+}
+
+.number {
+  width: 20px;
+  flex: none;
+}
+
+.play {
+  width: 48px;
+  flex: none;
+  text-align: center;
+}
+
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.quiet {
+  opacity: 0.65;
+}
+
+.error {
+  margin-top: var(--unit);
+  color: var(--accent);
+}
+
+.credit {
+  margin-top: 24px;
+}
+
+@include m.from(m.$tablet) {
+  .intro {
+    grid-column: 1 / span 5;
+  }
+
+  .tracks {
+    grid-column: 7 / -1;
+  }
+}

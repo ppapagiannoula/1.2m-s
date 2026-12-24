@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AppearanceService } from './core/services/appearance.service';
+import { PreviewPlayerService } from './features/discover/services/preview-player.service';
 import { PlaybackService } from './features/player/services/playback.service';
+import { PreviewBar } from './features/discover/components/preview-bar';
 import { GridOverlay } from './shared/components/grid-overlay';
 import { Toast } from './shared/components/toast';
 
@@ -9,7 +11,7 @@ const INTERACTIVE = 'a, button, input, textarea, select, dialog, [tabindex]';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, GridOverlay, Toast],
+  imports: [RouterOutlet, GridOverlay, Toast, PreviewBar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:keydown)': 'onKey($event)' },
   template: `
@@ -17,12 +19,14 @@ const INTERACTIVE = 'a, button, input, textarea, select, dialog, [tabindex]';
     @if (appearance.grid()) {
       <app-grid-overlay />
     }
+    <app-preview-bar />
     <app-toast />
   `,
 })
 export class App {
   protected readonly appearance = inject(AppearanceService);
   private readonly playback = inject(PlaybackService);
+  private readonly preview = inject(PreviewPlayerService);
 
   /** Ctrl+G shows the grid; Space plays or pauses when nothing else has focus. */
   protected onKey(event: KeyboardEvent): void {
@@ -31,7 +35,8 @@ export class App {
       this.appearance.toggleGrid();
     } else if (event.code === 'Space' && !event.repeat && !(event.target as Element).closest?.(INTERACTIVE)) {
       event.preventDefault();
-      this.playback.toggle();
+      if (this.preview.song()) this.preview.stop();
+      else this.playback.toggle();
     }
   }
 }

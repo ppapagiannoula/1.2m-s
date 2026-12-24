@@ -7,6 +7,8 @@
       <h1><span class="strong">1.2 m/s</span>, an audio object</h1>
       <nav>
         <a class="link from-tablet" href="#library">Library</a>
+        <a class="link" href="#discover">Search</a>
+        <a class="link" href="#collection">Your disc{{ mixCount() ? ' (' + mixCount() + ')' : '' }}</a>
         <button
           type="button"
           class="mark"
@@ -18,11 +20,11 @@
 
     <app-disc
       class="disc"
-      [time]="player.currentTime()"
-      [duration]="player.duration()"
+      [time]="discTime()"
+      [duration]="discDuration()"
       [discNumber]="playback.trackNumber() || 1"
       [state]="discState()"
-      [interactive]="true"
+      [interactive]="!preview.song()"
       [construction]="appearance.grid()"
       (station)="playback.seekStation($event)"
       (lid)="playback.toggleLid()"
@@ -30,12 +32,12 @@
 
     <app-transport
       class="transport"
-      [playing]="player.isPlaying() || player.status() === 'loading'"
-      [disabled]="!player.track()"
-      (previous)="playback.previous()"
-      (toggle)="playback.toggle()"
-      (stop)="playback.stop()"
-      (next)="playback.next()"
+      [playing]="!!preview.song() || player.isPlaying() || player.status() === 'loading'"
+      [disabled]="!player.track() && !preview.song()"
+      (previous)="skip('previous')"
+      (toggle)="toggle()"
+      (stop)="skip('stop')"
+      (next)="skip('next')"
     />
 
     <div class="toggles" role="group" aria-label="Disc options">
@@ -50,7 +52,12 @@
 
     <section class="now">
       <h2 class="label">Now playing</h2>
-      @if (player.track(); as track) {
+      @if (preview.song(); as song) {
+        <p>
+          <span class="strong">{{ song.title }}</span>, preview
+        </p>
+        <p>{{ song.artist }}</p>
+      } @else if (player.track(); as track) {
         <p>
           <span class="strong">{{ track.title }}</span><span class="from-tablet">, {{ position() }}</span>
         </p>
@@ -108,6 +115,7 @@
       <app-disc-section class="block" />
       <app-stations-section class="block" />
       <app-library-table id="library" class="block" />
+      <app-discover-section id="discover" class="block" />
     }
   </div>
 </main>

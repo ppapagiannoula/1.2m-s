@@ -1,0 +1,82 @@
+<main>
+  <header>
+    <a class="link" routerLink="/"><span class="strong">1.2 m/s</span>, an audio object</a>
+  </header>
+
+  @if (disc(); as shared) {
+    <section class="intro">
+      <app-disc
+        [time]="preview.song() ? preview.time() : player.currentTime()"
+        [duration]="preview.song() ? preview.duration() : player.duration()"
+      />
+      @if (cover()) {
+        <img class="cover" [src]="cover()" alt="Cover artwork" width="200" height="200" />
+      }
+      <p class="label">A disc for you</p>
+      <h1 class="strong">{{ shared.name || 'Untitled disc' }}</h1>
+      @if (shared.note) {
+        <p class="note">{{ shared.note }}</p>
+      }
+      <button type="button" class="link strong" [disabled]="loading()" (click)="keep()">Add to your disc</button>
+    </section>
+
+    <section class="tracks" [attr.aria-busy]="loading()">
+      <h2 class="label">{{ shared.entries.length }} {{ shared.entries.length === 1 ? 'track' : 'tracks' }}</h2>
+      @if (failed()) {
+        <p class="error" role="alert">
+          Apple Music could not be reached.
+          <button type="button" class="link strong" (click)="load()">Try again</button>
+        </p>
+      }
+      <ol>
+        @for (row of rows(); track $index) {
+          <li>
+            <span class="number">{{ roman($index + 1) }}</span>
+            @if (row.song) {
+              <app-preview-button [song]="row.song" />
+            } @else if (row.entry.kind === 'demo') {
+              <button type="button" class="link play" (click)="toggleDemo(row.entry.id)">
+                {{ playing(row.entry) ? 'Pause' : 'Play' }}
+              </button>
+            } @else {
+              <span class="play" aria-hidden="true"></span>
+            }
+            <div class="text">
+              <p class="strong">{{ row.entry.title }}</p>
+              <p>{{ row.entry.artist }}</p>
+              @switch (row.entry.kind) {
+                @case ('file') {
+                  <p class="quiet">A file on the sender’s device</p>
+                }
+                @case ('url') {
+                  <a class="link quiet" target="_blank" rel="noopener noreferrer" [href]="row.entry.url"
+                    >Open audio ↗</a
+                  >
+                }
+                @case ('demo') {
+                  <p class="quiet">Free demo audio, full track</p>
+                }
+                @default {
+                  @if (row.song?.storeUrl) {
+                    <a class="link quiet" target="_blank" rel="noopener noreferrer" [href]="row.song!.storeUrl"
+                      >Apple Music ↗</a
+                    >
+                  } @else {
+                    <p class="quiet">{{ loading() ? 'Loading…' : 'Not available right now' }}</p>
+                  }
+                }
+              }
+            </div>
+          </li>
+        }
+      </ol>
+      <p class="quiet credit">Previews provided courtesy of iTunes.</p>
+    </section>
+  } @else {
+    <section class="intro">
+      <h1 class="strong">There is no disc at this address</h1>
+      <p>The link may be incomplete. Ask for it again, or make your own.</p>
+      <a class="link strong" routerLink="/">Open the player</a>
+    </section>
+  }
+</main>

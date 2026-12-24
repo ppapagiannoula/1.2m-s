@@ -1,0 +1,139 @@
+<form role="search" (submit)="submit($event)">
+  <label class="label" for="catalog-term">Search Apple Music</label>
+  <input
+    #field
+    id="catalog-term"
+    type="search"
+    autocomplete="off"
+    placeholder="Song, artist or album"
+    [value]="term()"
+    (input)="onInput(field.value)"
+  />
+</form>
+
+<div class="kinds" role="group" aria-label="Search for">
+  @for (option of kinds; track option.id) {
+    <app-pill [label]="option.label" [pressed]="kind() === option.id" (press)="setKind(option.id)" />
+  }
+  @if (collection.items().length; as count) {
+    <a class="link only-mobile" href="#collection">Your disc, {{ count }} ↓</a>
+  }
+</div>
+
+<p class="visually-hidden" role="status">{{ announcement() }}</p>
+
+@if (opened(); as current) {
+  <div class="opened">
+    <button type="button" class="link" (click)="back()">
+      ← {{ current.kind === 'albums' ? 'Albums' : 'Artists' }}
+    </button>
+    <h3 class="strong">{{ current.name }}</h3>
+  </div>
+}
+
+@switch (status()) {
+  @case ('idle') {
+    <p class="message">Find a song, preview 30 seconds of it, and add it to your disc.</p>
+  }
+  @case ('loading') {
+    <ul class="rows" aria-hidden="true">
+      @for (n of [1, 2, 3, 4]; track n) {
+        <li class="skeleton"><span></span><span></span></li>
+      }
+    </ul>
+  }
+  @case ('error') {
+    <p class="message error" role="alert">{{ error() }}</p>
+    <button type="button" class="link strong" (click)="retry()">Try again</button>
+  }
+  @case ('done') {
+    @if (empty()) {
+      <p class="message">Nothing found. Check the spelling or try fewer words.</p>
+    } @else if (songs().length) {
+      <div class="selection">
+        <button type="button" class="link" [disabled]="!canSelect()" (click)="toggleAll()">
+          {{ allSelected() ? 'Clear selection' : 'Select all' }}
+        </button>
+        @if (selected().length) {
+          <button type="button" class="link strong" (click)="add(selected())">
+            Add {{ selected().length }} to your disc
+          </button>
+        }
+      </div>
+      <ul class="rows">
+        @for (song of songs(); track song.id) {
+          <li>
+            <input
+              type="checkbox"
+              [checked]="isSelected(song.id)"
+              [disabled]="collection.hasSong(song.id)"
+              [attr.aria-label]="'Select ' + song.title"
+              (change)="toggleSelect(song.id)"
+            />
+            <app-preview-button [song]="song" />
+            <div class="text">
+              <p class="strong">{{ song.title }}</p>
+              <p>{{ song.artist }}</p>
+              <p class="quiet">{{ song.album }}</p>
+            </div>
+            <span class="duration">{{ shortClock(song.duration) }}</span>
+            <div class="actions">
+              @if (collection.hasSong(song.id)) {
+                <span class="quiet">Added</span>
+              } @else {
+                <button
+                  type="button"
+                  class="link strong"
+                  [attr.aria-label]="'Add ' + song.title + ' to your disc'"
+                  (click)="add([song])"
+                >
+                  Add
+                </button>
+              }
+              @if (song.storeUrl) {
+                <a
+                  class="link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  [href]="song.storeUrl"
+                  [attr.aria-label]="'Open ' + song.title + ' in Apple Music (new tab)'"
+                  >Apple Music</a
+                >
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <ul class="rows">
+        @for (album of albums(); track album.id) {
+          <li>
+            <button type="button" class="pick" (click)="open('albums', album.id, album.title)">
+              <img [src]="album.artworkUrl" alt="" width="48" height="48" loading="lazy" />
+              <span class="text">
+                <span class="strong">{{ album.title }}</span>
+                <span>{{ album.artist }}</span>
+                <span class="quiet">{{ album.year }}, {{ album.songCount }} songs</span>
+              </span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </li>
+        }
+        @for (artist of artists(); track artist.id) {
+          <li>
+            <button type="button" class="pick" (click)="open('artists', artist.id, artist.name)">
+              <span class="initial" aria-hidden="true">{{ artist.name.charAt(0) }}</span>
+              <span class="text">
+                <span class="strong">{{ artist.name }}</span>
+                <span class="quiet">{{ artist.genre }}</span>
+              </span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  }
+}
+
+<p class="quiet credit">Previews provided courtesy of iTunes. Your searches are sent to Apple.</p>
