@@ -1,7 +1,7 @@
 <app-drop-zone />
 
 <main id="top">
-  <div class="first">
+  <div #first class="first">
     <header>
       <span class="mark only-mobile" aria-hidden="true"></span>
       <h1><span class="strong">1.2 m/s</span>, an audio object</h1>
@@ -52,8 +52,7 @@
       <h2 class="label">Now playing</h2>
       @if (player.track(); as track) {
         <p>
-          <span class="strong">{{ track.title }}</span
-          ><span class="from-tablet">, {{ position() }}</span>
+          <span class="strong">{{ track.title }}</span><span class="from-tablet">, {{ position() }}</span>
         </p>
         <p>{{ track.artist }}</p>
       } @else {
@@ -103,12 +102,14 @@
     <p class="note from-tablet">Local files stay in your browser</p>
   </div>
 
-  @defer (on idle) {
-    <app-eq-gallery id="equalizer" class="block" />
-    <app-disc-section class="block" />
-    <app-stations-section class="block" />
-    <app-library-table id="library" class="block" />
-  }
+  <div class="sheet">
+    @defer (on idle) {
+      <app-eq-gallery id="equalizer" class="block" />
+      <app-disc-section class="block" />
+      <app-stations-section class="block" />
+      <app-library-table id="library" class="block" />
+    }
+  </div>
 </main>
 
 <footer>

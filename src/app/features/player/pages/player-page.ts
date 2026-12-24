@@ -1,4 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { AppearanceService } from '../../../core/services/appearance.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { clock, spokenTime, trackWord } from '../../../core/utils/format';
@@ -47,6 +59,7 @@ export class PlayerPage {
   protected readonly appearance = inject(AppearanceService);
   private readonly notifications = inject(NotificationService);
 
+  private readonly first = viewChild.required<ElementRef<HTMLElement>>('first');
   private readonly columnWidth = signal(0);
   protected readonly gridSpec = computed(() => `12 columns of ${this.columnWidth()} · gutter 20 · margin 20`);
 
@@ -68,6 +81,14 @@ export class PlayerPage {
   });
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
+    // The sticky offset of the first screen depends on its rendered height.
+    afterNextRender(() => {
+      const el = this.first().nativeElement;
+      const observer = new ResizeObserver(() => el.style.setProperty('--first-height', `${el.offsetHeight}px`));
+      observer.observe(el);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
     void this.library.init();
     this.measure();
     effect(() => {

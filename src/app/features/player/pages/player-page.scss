@@ -6,6 +6,10 @@
 
 .first {
   @include m.page-grid;
+  // Stays put while the sheet below scrolls over it. A screen taller than the window scrolls
+  // until its bottom edge is visible, then pins.
+  position: sticky;
+  top: min(0px, 100svh - var(--first-height, 0px));
   align-content: start;
   padding-block: var(--margin);
 }
@@ -115,6 +119,12 @@ footer .grid-toggle {
 
 .error {
   color: var(--accent);
+}
+.sheet {
+  display: flow-root; // keeps the block margins inside the painted area
+  position: relative;
+  z-index: 1;
+  background: var(--paper);
 }
 .block {
   display: block;
