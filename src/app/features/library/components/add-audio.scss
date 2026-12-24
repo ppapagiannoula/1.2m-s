@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+ul {
+  margin-top: var(--unit);
+  white-space: nowrap;
+}
+
+li {
+  height: var(--unit);
+  display: flex;
+
+  @media (pointer: coarse) {
+    height: calc(2 * var(--unit));
+  }
+}
+
+dialog {
+  width: min(360px, calc(100vw - 2 * var(--margin)));
+  padding: var(--gutter);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+
+  &::backdrop {
+    background: var(--tint);
+  }
+}
+
+form {
+  display: grid;
+  gap: var(--unit);
+}
+
+input[type='url'] {
+  width: 100%;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.actions {
+  display: flex;
+  gap: var(--gutter);
+}

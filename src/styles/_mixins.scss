@@ -1,0 +1,93 @@
+// Shared building blocks. Load with: @use 'mixins' as m;
+@forward 'breakpoints';
+
+@mixin text-body {
+  font-size: var(--text-body);
+  font-weight: var(--font-regular);
+  line-height: var(--leading);
+  letter-spacing: 0;
+}
+
+@mixin text-label {
+  font-size: var(--text-label);
+  font-weight: var(--font-medium);
+  line-height: var(--leading);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+@mixin text-spec {
+  font-size: var(--text-label);
+  font-weight: var(--font-medium);
+  line-height: var(--leading);
+  letter-spacing: var(--tracking-spec);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+@mixin button-reset {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+// Dashed ring, 4px outside the control, as drawn in the Figma focus states.
+@mixin focus-ring($offset: 3px) {
+  &:focus-visible {
+    outline: 1px dashed var(--ink);
+    outline-offset: $offset;
+  }
+}
+
+@mixin link {
+  @include button-reset;
+  @include focus-ring;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Enlarges the touch target without changing the drawn size.
+@mixin hit-area($block, $inline: $block) {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: (-$block) (-$inline);
+  }
+}
+
+// The page grid: 4 columns on mobile, 12 from tablet up.
+@mixin page-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  padding-inline: var(--margin);
+}
+
+@mixin bead($size: var(--bead-size)) {
+  display: block;
+  width: $size;
+  height: $size;
+  border-radius: 50%;
+}
+
+@mixin bead-filled {
+  background: var(--ink);
+}
+
+@mixin bead-empty {
+  border: 1px solid var(--ink);
+  opacity: var(--bead-idle-opacity);
+}

@@ -1,0 +1,39 @@
+@use 'mixins' as m;
+
+.label {
+  @include m.text-label;
+}
+
+.strong {
+  font-weight: var(--font-medium);
+}
+
+.spec {
+  @include m.text-spec;
+}
+
+.link {
+  @include m.link;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.only-mobile {
+  @include m.from(m.$tablet) {
+    display: none !important;
+  }
+}
+
+.from-tablet {
+  @include m.until(m.$tablet) {
+    display: none !important;
+  }
+}

@@ -1,0 +1,63 @@
+<app-section-heading number="04" title="Library" />
+<table>
+  <thead>
+    <tr class="label">
+      <th class="no" scope="col">No</th>
+      <th class="title" scope="col">Title</th>
+      <th class="source" scope="col">Source</th>
+      <th class="length" scope="col">Length</th>
+      <th class="stations" scope="col">Stations</th>
+      <th class="per" scope="col">Per station</th>
+      <th class="queue" scope="col">Queue</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (track of library.tracks(); track track.id; let i = $index) {
+      <tr [class.current]="player.track()?.id === track.id">
+        <td class="no">{{ roman(i + 1) }}</td>
+        <td class="title">
+          <button type="button" class="link" (click)="playback.playTrack(track.id)">{{ track.title }}</button>
+        </td>
+        <td class="source">{{ track.source }}</td>
+        <td class="length">{{ shortClock(track.duration) }}</td>
+        <td class="stations">{{ stations }}</td>
+        <td class="per">{{ perStation(track.duration) }}</td>
+        <td class="queue">
+          @if (playback.isQueued(track.id)) {
+            <button
+              type="button"
+              class="link"
+              [attr.aria-label]="'Remove ' + track.title + ' from queue'"
+              (click)="playback.dequeue(track.id)"
+            >
+              Remove
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="link strong"
+              [attr.aria-label]="'Add ' + track.title + ' to queue'"
+              (click)="playback.enqueue(track.id)"
+            >
+              Add
+            </button>
+          }
+          @if (track.origin !== 'sample') {
+            <button
+              type="button"
+              class="link"
+              [attr.aria-label]="'Delete ' + track.title + ' from library'"
+              (click)="library.remove(track.id)"
+            >
+              Delete
+            </button>
+          }
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td class="empty" colspan="7">{{ library.isLoading() ? 'Loading the library…' : 'The library is empty.' }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

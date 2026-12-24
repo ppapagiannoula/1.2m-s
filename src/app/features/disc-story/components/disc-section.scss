@@ -1,0 +1,92 @@
+@use 'mixins' as m;
+
+:host {
+  display: block;
+}
+
+.body {
+  @include m.page-grid;
+  row-gap: 24px;
+  margin-top: 25px;
+
+  @include m.from(m.$tablet) {
+    margin-top: var(--rule-gap);
+  }
+}
+
+.notes,
+.drawing,
+dl {
+  grid-column: 1 / -1;
+}
+
+.drawing {
+  order: -1;
+  width: 100%;
+  max-width: 543px;
+  aspect-ratio: 484 / 420;
+  justify-self: center;
+  background: var(--ink);
+  mask: url('/icons/disc-drawing.svg') center / contain no-repeat;
+}
+
+.notes {
+  display: grid;
+  gap: var(--unit);
+  align-content: start;
+}
+
+dl > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  height: var(--row-height);
+  align-items: center;
+  border-top: 1px solid var(--rule);
+
+  &:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+}
+
+@include m.from(m.$tablet) {
+  .drawing {
+    order: 0;
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .notes,
+  dl {
+    grid-column: span 6;
+    grid-row: 2;
+  }
+
+  dl {
+    grid-column: 7 / -1;
+  }
+}
+
+@include m.from(m.$desktop) {
+  .notes,
+  .drawing,
+  dl {
+    grid-row: 1;
+  }
+
+  .notes {
+    grid-column: 1 / span 3;
+  }
+
+  .drawing {
+    grid-column: 4 / span 6;
+  }
+
+  dl {
+    grid-column: 10 / span 3;
+
+    > div {
+      grid-template-columns: 138px minmax(0, 1fr);
+    }
+  }
+}

@@ -1,0 +1,116 @@
+@use 'mixins' as m;
+
+:host {
+  display: block;
+}
+
+table,
+thead,
+tbody {
+  display: block;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+tr {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 48px 84px;
+  column-gap: var(--gutter);
+  align-items: center;
+  min-height: var(--row-height);
+  margin-inline: var(--margin);
+  border-bottom: 1px solid var(--rule);
+
+  @include m.from(m.$tablet) {
+    @include m.page-grid;
+    margin-inline: 0;
+    padding-inline: var(--margin);
+    border: 0;
+    background: linear-gradient(var(--rule), var(--rule)) no-repeat var(--margin) 100% / calc(100% - 2 * var(--margin))
+      1px;
+  }
+}
+
+thead tr {
+  min-height: 61px;
+  align-items: end;
+  padding-bottom: var(--unit);
+}
+
+th,
+td {
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+td.title,
+td.queue {
+  overflow: visible;
+}
+
+.current .title {
+  font-weight: var(--font-medium);
+}
+
+.queue {
+  display: flex;
+  gap: 10px;
+}
+
+.source,
+.stations,
+.per {
+  display: none;
+}
+
+.empty {
+  grid-column: 1 / -1;
+}
+
+@include m.from(m.$tablet) {
+  .source,
+  .stations,
+  .per {
+    display: block;
+  }
+
+  .no {
+    grid-column: 1;
+  }
+  .title {
+    grid-column: 2 / span 2;
+  }
+  .source {
+    grid-column: 4 / span 3;
+  }
+  .length {
+    grid-column: 7 / span 2;
+  }
+  .stations {
+    grid-column: 9 / span 2;
+    grid-row: 1;
+  }
+  .per {
+    grid-column: 11;
+    grid-row: 1;
+  }
+  .queue {
+    grid-column: 12;
+    grid-row: 1;
+  }
+}

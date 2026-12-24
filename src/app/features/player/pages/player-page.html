@@ -1,0 +1,123 @@
+<app-drop-zone />
+
+<main id="top">
+  <div class="first">
+    <header>
+      <span class="mark only-mobile" aria-hidden="true"></span>
+      <h1><span class="strong">1.2 m/s</span>, an audio object</h1>
+      <nav>
+        <a class="link from-tablet" href="#library">Library</a>
+        <button
+          type="button"
+          class="mark"
+          [attr.aria-label]="appearance.theme() === 'dark' ? 'Use light theme' : 'Use dark theme'"
+          (click)="appearance.toggleTheme()"
+        ></button>
+      </nav>
+    </header>
+
+    <app-disc
+      class="disc"
+      [time]="player.currentTime()"
+      [duration]="player.duration()"
+      [discNumber]="playback.trackNumber() || 1"
+      [state]="discState()"
+      [interactive]="true"
+      [construction]="appearance.grid()"
+      (station)="playback.seekStation($event)"
+      (lid)="playback.toggleLid()"
+    />
+
+    <app-transport
+      class="transport"
+      [playing]="player.isPlaying() || player.status() === 'loading'"
+      [disabled]="!player.track()"
+      (previous)="playback.previous()"
+      (toggle)="playback.toggle()"
+      (stop)="playback.stop()"
+      (next)="playback.next()"
+    />
+
+    <div class="toggles" role="group" aria-label="Disc options">
+      <app-pill
+        [label]="playback.lidOpen() ? 'Close lid' : 'Open lid'"
+        [pressed]="playback.lidOpen()"
+        (press)="playback.toggleLid()"
+      />
+      <app-pill label="Shuffle" [pressed]="playback.shuffle()" (press)="playback.toggleShuffle()" />
+      <app-pill label="Repeat" [pressed]="playback.repeat()" (press)="playback.toggleRepeat()" />
+    </div>
+
+    <section class="now">
+      <h2 class="label">Now playing</h2>
+      @if (player.track(); as track) {
+        <p>
+          <span class="strong">{{ track.title }}</span
+          ><span class="from-tablet">, {{ position() }}</span>
+        </p>
+        <p>{{ track.artist }}</p>
+      } @else {
+        <p>Nothing on the disc</p>
+      }
+      @if (player.error(); as error) {
+        <p class="error" role="alert">{{ error }}</p>
+      }
+    </section>
+
+    <section class="time">
+      <h2 class="label">Time</h2>
+      <p>{{ time() }}</p>
+      <p>{{ remaining() }}</p>
+    </section>
+
+    <section class="about">
+      <h2 class="label">About</h2>
+      <p>
+        A compact disc drawn as a figure. Twenty-four beads mark the running time; click one to move there. Local files
+        stay in your browser.
+      </p>
+    </section>
+
+    <app-volume
+      class="volume"
+      [value]="player.volume()"
+      [muted]="player.muted()"
+      (change)="player.setVolume($event)"
+      (mute)="player.toggleMute()"
+    />
+
+    <app-eq-compact class="eq only-mobile" />
+
+    <app-library-list class="list" />
+    <app-add-audio class="add" />
+
+    <a class="link explore" href="#equalizer"
+      ><span class="from-tablet">Set the sound, then read</span><span class="only-mobile">Then read</span> ↓</a
+    >
+    <div class="grid-toggle">
+      @if (appearance.grid()) {
+        <p class="spec from-tablet">{{ gridSpec() }}</p>
+      }
+      <app-pill label="Grid" [pressed]="appearance.grid()" (press)="appearance.toggleGrid()" />
+    </div>
+    <p class="note from-tablet">Local files stay in your browser</p>
+  </div>
+
+  @defer (on idle) {
+    <app-eq-gallery id="equalizer" class="block" />
+    <app-disc-section class="block" />
+    <app-stations-section class="block" />
+    <app-library-table id="library" class="block" />
+  }
+</main>
+
+<footer>
+  <p class="credit">
+    Music: Riding Alone For Thousands Of Miles, Brick City Love Song (Bad Panda 018), CC BY-NC-SA 3.0
+  </p>
+  <a class="link top" href="#top">Back to top ↑</a>
+  <div class="grid-toggle from-tablet">
+    <app-pill label="Grid" [pressed]="appearance.grid()" (press)="appearance.toggleGrid()" />
+  </div>
+  <p class="note from-tablet">Local files stay in your browser</p>
+</footer>

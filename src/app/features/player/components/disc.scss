@@ -1,0 +1,152 @@
+:host {
+  display: block;
+}
+
+svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: var(--ink);
+}
+
+text {
+  font-size: 11px;
+}
+
+.caption {
+  font-size: 9px;
+  font-weight: var(--font-medium);
+  letter-spacing: var(--tracking-label);
+}
+
+.micro {
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  fill: var(--paper);
+}
+
+.ink {
+  fill: var(--ink);
+}
+
+.paper {
+  fill: var(--paper);
+}
+
+.line,
+.dashed,
+.empty {
+  fill: none;
+  stroke: var(--ink);
+}
+
+.dashed {
+  stroke-dasharray: 4 4;
+}
+
+.empty {
+  opacity: var(--bead-idle-opacity);
+}
+
+.grooves {
+  fill: none;
+  stroke: var(--paper);
+}
+
+.platter {
+  transition: opacity var(--motion-fast);
+
+  &.dim {
+    opacity: 0.3;
+  }
+}
+
+.head {
+  stroke: var(--paper);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  fill: var(--paper);
+}
+
+.lid {
+  fill: var(--paper);
+  fill-opacity: 0.12;
+  stroke: var(--ink);
+  stroke-opacity: 0.12;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform var(--motion-lid),
+    fill-opacity var(--motion-lid),
+    stroke-opacity var(--motion-lid);
+
+  &.open {
+    // Folds up around the latch.
+    transform: translateY(-174px) scale(1.048, 0.18);
+    fill-opacity: 0.92;
+    stroke-opacity: 1;
+  }
+}
+
+.latch {
+  transition: transform var(--motion-lid);
+  pointer-events: none;
+
+  &.open {
+    transform: translateY(4px);
+  }
+}
+
+.hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.lid-hit,
+.clickable {
+  cursor: pointer;
+}
+
+.lid-hit:focus-visible {
+  outline: none;
+  stroke: var(--ink);
+  stroke-dasharray: 2 4;
+}
+
+.ring:focus-visible {
+  outline: none;
+
+  .bead {
+    stroke: var(--ink);
+    stroke-width: 3;
+    paint-order: stroke;
+  }
+}
+
+.hover-ring,
+.tip {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast);
+}
+
+.hover-ring {
+  fill: none;
+  stroke: var(--ink);
+}
+
+.tip text {
+  font-size: 10px;
+  font-weight: var(--font-medium);
+  fill: var(--paper);
+  dominant-baseline: central;
+}
+
+.clickable:hover {
+  .hover-ring,
+  .tip {
+    opacity: 1;
+  }
+}

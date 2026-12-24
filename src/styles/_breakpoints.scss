@@ -1,0 +1,16 @@
+// Breakpoints. Mobile is the base; widen with the `from()` mixin.
+$tablet: 768px;
+$desktop: 1200px;
+$wide: 1600px;
+
+@mixin from($width) {
+  @media (min-width: $width) {
+    @content;
+  }
+}
+
+@mixin until($width) {
+  @media (max-width: ($width - 0.02px)) {
+    @content;
+  }
+}

@@ -1,0 +1,70 @@
+@use 'mixins' as m;
+
+:host {
+  display: block;
+}
+
+.warning {
+  margin: var(--unit) var(--margin) 0;
+  color: var(--accent);
+}
+
+.grid {
+  @include m.page-grid;
+  margin-top: 13px;
+  row-gap: 20px;
+
+  @include m.from(m.$tablet) {
+    margin-top: 25px;
+    row-gap: 78px;
+  }
+}
+
+.card {
+  @include m.button-reset;
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  padding-top: 12px;
+
+  @include m.from(m.$tablet) {
+    grid-column: span 6;
+  }
+
+  @include m.from(m.$desktop) {
+    grid-column: span 3;
+  }
+
+  app-eq-plot {
+    margin-top: 8px;
+  }
+}
+
+button.card,
+.head {
+  @include m.focus-ring;
+  cursor: pointer;
+}
+
+.head {
+  @include m.button-reset;
+  @include m.focus-ring;
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+}
+
+[aria-pressed='true'] .name::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.card:hover > .name,
+.head:hover .name {
+  text-decoration: underline;
+}

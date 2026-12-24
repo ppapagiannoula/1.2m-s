@@ -1,0 +1,41 @@
+// Spacing, sizes, radii, shadows and motion. Colours live in _themes.scss, type in _typography.scss.
+@use 'breakpoints' as bp;
+
+:root {
+  // The layout sits on a 12px baseline and a 20px gutter/margin.
+  --unit: 12px;
+  --gutter: 20px;
+  --margin: 20px;
+  --columns: 4;
+
+  --row-height: 36px;
+  --control-size: 24px;
+  --pill-width: 72px;
+  --bead-size: 9px;
+  --section-gap: 52px;
+  --rule-gap: 13px;
+
+  --radius-pill: 999px;
+  --shadow-none: none; // The design is flat. Replace to add elevation to notices and tooltips.
+  --elevation: var(--shadow-none);
+
+  --motion-fast: 150ms ease-out;
+  --motion-lid: 600ms ease-in-out;
+
+  --layer-grid: 5;
+  --layer-notice: 20;
+  --layer-drop: 30;
+
+  @include bp.from(bp.$tablet) {
+    --columns: 12;
+    --section-gap: 101px;
+    --rule-gap: 37px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms linear;
+    --motion-lid: 0ms linear;
+  }
+}

@@ -1,0 +1,47 @@
+:host {
+  display: block;
+}
+
+svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: var(--ink);
+}
+
+text {
+  font-size: 11px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.empty {
+  fill: none;
+  stroke: var(--ink);
+  opacity: var(--bead-idle-opacity);
+}
+
+.hit {
+  fill: transparent;
+  cursor: pointer;
+
+  &:hover {
+    fill: var(--tint);
+  }
+}
+
+.column:focus-visible {
+  outline: 1px dashed var(--ink);
+}
+
+.curve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+
+.knot {
+  fill: var(--accent);
+  pointer-events: none;
+}

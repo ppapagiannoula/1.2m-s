@@ -1,0 +1,72 @@
+# 1.2 m/s, an audio object
+
+A music player drawn as a compact disc. Angular 21, standalone components, Signals, SCSS, no runtime dependencies beyond Angular.
+
+Design: [Figma](https://www.figma.com/design/DIuWABpMhk5qlZRYMT9y9x/1.2-m-s?node-id=1-4). Original brief: [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md).
+
+## Run
+
+Needs Node 24 (or 20.19+ / 22.12+).
+
+| Task | Command |
+| --- | --- |
+| Install | `npm install` |
+| Develop, at http://localhost:4200 | `npm start` |
+| Test | `npm test` |
+| Production build, into `dist/` | `npm run build` |
+
+## What works
+
+- Play, pause, stop, previous, next, shuffle, repeat, seek (24 stations), volume, mute, lid.
+- Import MP3 files (picker or drag and drop) or a direct audio URL. Imports are kept in IndexedDB and never uploaded.
+- Ten-band equalizer with preamp on the Web Audio API: nine presets and an editable Custom curve.
+- Queue: add or remove tracks in the Library table. Light and dark themes. Ctrl+G shows the design grid. Space plays or pauses.
+
+Not built yet: Spotify, Apple Music, playlist screens and share links. `PlaylistService` and `MusicProvider` are the starting points.
+
+## Structure
+
+```
+src/app/
+  core/        Track model, formatting, notices, preferences, theme
+  shared/      Pill, section heading, toast, grid overlay
+  features/
+    player/    AudioPlayerService, PlaybackService, disc, transport, volume, page
+    library/   MusicLibraryService, IndexedDB store, providers, playlists, list, table, import
+    equalizer/ presets, EqualizerService, bead plot, gallery
+    disc-story/ "The disc" and "Stations" sections
+src/styles/    design tokens, themes, mixins, breakpoints
+public/        fonts and exported Figma artwork
+```
+
+## Decisions
+
+- **One owner per job.** `AudioPlayerService` is the only code that touches the audio element. `PlaybackService` decides what plays next (queue, shuffle, lid). `EqualizerService` owns the Web Audio graph. Components read signals and emit intent.
+- **Audio graph:** element → preamp → 10 peaking filters (Q 1.4, ±12 dB) → output. The `AudioContext` is created on the first play, as browsers require a gesture.
+- **Cross-origin audio:** the element uses `crossorigin="anonymous"` so the equalizer can read it. A remote server without CORS headers cannot be played.
+- **Object URLs** are created and revoked only by `MusicLibraryService`.
+- **Theming:** components use `--paper`, `--ink`, `--accent`, `--rule` and `--tint`. Edit the palette in `src/styles/_colors.scss`, type in `_typography.scss`, spacing in `_variables.scss`.
+- **Preset names** follow Figma: Flat (normal), Bass (bass boost), Tech (techno). Classical and Custom are additions from the brief.
+
+## Extending
+
+**Sample audio.** The demo album streams from the Internet Archive, so it needs a connection. Edit `src/app/features/library/data/sample-tracks.json`, or regenerate it from another item (file names must start with the track number):
+
+```
+node scripts/fetch-sample-library.mjs <archive-identifier> "<album>" "<licence>"
+```
+
+**Sound preset.** Add an entry to `PRESETS` in `src/app/features/equalizer/data/presets.ts` with one gain per band. The UI picks it up.
+
+**Music provider.** Implement `MusicProvider` (`features/library/models/music-provider.ts`), then register it in `app.config.ts`:
+
+```ts
+{ provide: MUSIC_PROVIDERS, useClass: SpotifyProvider, multi: true }
+```
+
+Streaming services add limits: Spotify and Apple Music do not expose raw audio, so their tracks cannot pass through this equalizer and need their own playback SDKs.
+
+## Credits
+
+- Music: Riding Alone For Thousands Of Miles, *Brick City Love Song* (Bad Panda 018), [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Non-commercial use only.
+- Font: Roboto Flex, SIL Open Font License (`public/fonts/LICENSE-roboto-flex.txt`).

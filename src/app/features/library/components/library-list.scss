@@ -1,0 +1,74 @@
+@use 'mixins' as m;
+
+:host {
+  display: block;
+}
+
+ol,
+.message {
+  margin-top: var(--unit);
+}
+
+ol {
+  max-height: calc(8 * var(--unit));
+  overflow-y: auto;
+  scrollbar-width: thin;
+
+  @media (pointer: coarse) {
+    max-height: calc(8 * 2 * var(--unit));
+  }
+}
+
+button {
+  @include m.button-reset;
+  @include m.focus-ring(-1px);
+  display: flex;
+  width: 100%;
+  height: var(--unit);
+  white-space: nowrap;
+
+  @media (pointer: coarse) {
+    height: calc(2 * var(--unit));
+    align-items: center;
+  }
+
+  > span:first-child {
+    width: 36px;
+    flex: none;
+  }
+}
+
+.marker {
+  @include m.bead(7px);
+  flex: none;
+  margin: 2.5px 5px 0 0;
+  display: none;
+}
+
+.title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.time {
+  width: 48px;
+  flex: none;
+  margin-left: auto;
+  text-align: right;
+}
+
+button:hover .marker {
+  display: block;
+  border: 1px solid var(--ink);
+}
+
+button[aria-current] {
+  .marker {
+    display: block;
+    @include m.bead-filled;
+  }
+
+  .title {
+    font-weight: var(--font-medium);
+  }
+}

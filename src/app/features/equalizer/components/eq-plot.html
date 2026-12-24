@@ -1,0 +1,37 @@
+<svg viewBox="0 44 455 138" [attr.aria-hidden]="editable() ? null : true">
+  @for (column of columns(); track column.name) {
+    <g
+      class="column"
+      [attr.role]="editable() ? 'slider' : null"
+      [attr.tabindex]="editable() ? 0 : null"
+      [attr.aria-label]="editable() ? (column.band === null ? 'Preamp' : column.name + ' hertz') : null"
+      [attr.aria-valuemin]="editable() ? -12 : null"
+      [attr.aria-valuemax]="editable() ? 12 : null"
+      [attr.aria-valuenow]="editable() ? column.db : null"
+      [attr.aria-valuetext]="editable() ? column.text + ' decibels' : null"
+      (keydown)="onKey($event, column.band, column.db)"
+    >
+      @for (bead of column.beads; track bead.level) {
+        <circle [class.empty]="!bead.on" [attr.cx]="column.x" [attr.cy]="bead.y" [attr.r]="bead.r" />
+        @if (editable()) {
+          <rect
+            class="hit"
+            [attr.x]="column.x - 20"
+            [attr.y]="bead.y - 6"
+            width="40"
+            height="12"
+            (click)="set(column.band, bead.level)"
+          />
+        }
+      }
+      <text [attr.x]="column.x" y="163">{{ column.name }}</text>
+      <text [attr.x]="column.x" y="175">{{ column.text }}</text>
+    </g>
+  }
+  @if (curve()) {
+    <path class="curve" [attr.d]="path()" />
+    @for (point of points(); track $index) {
+      <circle class="knot" [attr.cx]="point.x" [attr.cy]="point.y" r="2" />
+    }
+  }
+</svg>
