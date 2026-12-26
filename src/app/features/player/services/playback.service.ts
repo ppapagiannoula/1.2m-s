@@ -18,9 +18,6 @@ export class PlaybackService {
   private order: string[] = [];
   private lidTimer: ReturnType<typeof setTimeout> | undefined;
 
-  private readonly section = signal<{ trackId: string; start: number; end: number } | null>(null);
-  /** The part of the current track that repeats, if any. */
-  readonly loop = this.section.asReadonly();
   readonly queue = this.ids.asReadonly();
   readonly shuffle = signal(false);
   readonly repeat = signal(true);
@@ -33,21 +30,7 @@ export class PlaybackService {
   });
 
   constructor() {
-    this.player.onEnded(() => {
-      const loop = this.section();
-      if (loop && loop.trackId === this.player.track()?.id) this.playFrom(loop.start);
-      else this.advance(1, true);
-    });
-    effect(() => {
-      const loop = this.section();
-      if (!loop) return;
-      const id = this.player.track()?.id;
-      const time = this.player.currentTime();
-      untracked(() => {
-        if (loop.trackId !== id) this.section.set(null);
-        else if (time >= loop.end) this.player.seek(loop.start);
-      });
-    });
+    this.player.onEnded(() => this.advance(1, true));
     effect(() => {
       const tracks = this.library.tracks();
       untracked(() => this.sync(tracks));
@@ -125,7 +108,6 @@ export class PlaybackService {
   /** Station n (1-24) sits n/24 of the way through the track. */
   seekStation(station: number): void {
     const duration = this.player.duration();
-    this.section.set(null);
     if (duration) this.player.seek(Math.min((station / STATION_COUNT) * duration, duration - 0.5));
   }
 
@@ -135,18 +117,6 @@ export class PlaybackService {
     this.closeLidNow();
     this.player.seek(seconds);
     void this.player.play();
-  }
-
-  /** Plays the part between two times once, or keeps repeating it. */
-  playSection(start: number, end: number, repeat: boolean): void {
-    const trackId = this.player.track()?.id;
-    if (!trackId) return;
-    this.section.set(repeat ? { trackId, start, end } : null);
-    this.playFrom(start);
-  }
-
-  stopLooping(): void {
-    this.section.set(null);
   }
 
   /** Open: the disc stops. Close: it loads, then plays from the start. */

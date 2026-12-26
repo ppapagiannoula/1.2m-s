@@ -15,7 +15,6 @@ import { AppearanceService } from '../../../core/services/appearance.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { clock, spokenTime, trackWord } from '../../../core/utils/format';
 import { Pill } from '../../../shared/components/pill';
-import { CollectionService } from '../../discover/services/collection.service';
 import { PreviewPlayerService } from '../../discover/services/preview-player.service';
 import { DiscoverSection } from '../../discover/components/discover-section';
 import { DiscSection } from '../../disc-story/components/disc-section';
@@ -63,8 +62,6 @@ export class PlayerPage {
   protected readonly appearance = inject(AppearanceService);
   private readonly notifications = inject(NotificationService);
   protected readonly preview = inject(PreviewPlayerService);
-  private readonly collection = inject(CollectionService);
-  protected readonly mixCount = computed(() => this.collection.items().length);
 
   private readonly first = viewChild.required<ElementRef<HTMLElement>>('first');
   private readonly columnWidth = signal(0);

@@ -7,8 +7,6 @@
       <h1><span class="strong">1.2 m/s</span>, an audio object</h1>
       <nav>
         <a class="link from-tablet" href="#library">Library</a>
-        <a class="link" href="#discover">Search</a>
-        <a class="link" href="#collection">Your disc{{ mixCount() ? ' (' + mixCount() + ')' : '' }}</a>
         <button
           type="button"
           class="mark"
@@ -84,13 +82,7 @@
       </p>
     </section>
 
-    <app-volume
-      class="volume"
-      [value]="player.volume()"
-      [muted]="player.muted()"
-      (change)="player.setVolume($event)"
-      (mute)="player.toggleMute()"
-    />
+    <app-volume class="volume" [value]="player.volume()" (change)="player.setVolume($event)" />
 
     <app-eq-compact class="eq only-mobile" />
 

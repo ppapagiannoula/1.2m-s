@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 
 const STEPS = 12;
 
-/** Twelve beads plus a mute toggle. */
+/** Twelve beads. Pressing the only lit bead again silences. */
 @Component({
   selector: 'app-volume',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,19 +17,16 @@ const STEPS = 12;
         aria-valuemin="0"
         aria-valuemax="100"
         [attr.aria-valuenow]="percent()"
-        [attr.aria-valuetext]="muted() ? 'Muted' : percent() + ' percent'"
+        [attr.aria-valuetext]="percent() + ' percent'"
         (keydown)="onKey($event)"
       >
         @for (step of steps; track step) {
-          <span class="step" (click)="change.emit(step / steps.length)">
-            <span class="bead" [class.on]="!muted() && step <= level()"></span>
+          <span class="step" (click)="change.emit(step === 1 && level() === 1 ? 0 : step / steps.length)">
+            <span class="bead" [class.on]="step <= level()"></span>
           </span>
         }
       </div>
-      <output>{{ muted() ? 0 : percent() }}</output>
-      <button type="button" class="link" [attr.aria-pressed]="muted()" (click)="mute.emit()">
-        {{ muted() ? 'Unmute' : 'Mute' }}
-      </button>
+      <output>{{ percent() }}</output>
     </div>
   `,
   styles: `
@@ -80,9 +77,7 @@ const STEPS = 12;
 export class Volume {
   /** 0..1 */
   readonly value = input.required<number>();
-  readonly muted = input(false);
   readonly change = output<number>();
-  readonly mute = output<void>();
 
   protected readonly steps = Array.from({ length: STEPS }, (_, i) => i + 1);
   protected readonly level = computed(() => Math.round(this.value() * STEPS));

@@ -270,9 +270,11 @@ footer {
     grid-template-rows: auto auto auto auto minmax(24px, 1fr) auto;
   }
 
+  // The ring sits in two columns: the drawing around it is 354px wide where two columns are 297px.
   .disc {
     grid-column: 5 / span 2;
     justify-self: center;
+    width: 119.3%;
   }
   .transport {
     grid-column: 5 / span 2;
@@ -291,11 +293,11 @@ footer {
   }
   .about {
     grid-row: 4;
-    grid-column: 7 / span 3;
+    grid-column: 8 / span 3;
     margin-top: clamp(32px, 13svh, 140px);
   }
   .volume {
-    grid-column: 10 / -1;
+    grid-column: 11 / -1;
   }
 
   .list {
@@ -320,16 +322,6 @@ footer {
   }
   .note {
     grid-row: 6;
-    grid-column: 11 / -1;
-  }
-}
-
-// The design's 1920 placement, once there is room for it.
-@include m.from(m.$wide) {
-  .about {
-    grid-column: 8 / span 3;
-  }
-  .volume {
     grid-column: 11 / -1;
   }
 }

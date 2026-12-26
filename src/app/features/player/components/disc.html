@@ -1,8 +1,4 @@
-<svg
-  viewBox="0 0 453.33 420"
-  [attr.role]="interactive() ? 'group' : 'img'"
-  [attr.aria-label]="'Disc ' + number() + (state() === 'ready' ? ', ' + valueText() : '')"
->
+<svg viewBox="0 0 453.33 420" [attr.role]="interactive() ? 'group' : 'img'" [attr.aria-label]="label()">
   @if (state() === 'empty') {
     <circle class="dashed" cx="226.665" cy="210" r="132" />
     <circle class="line" cx="226.665" cy="210" r="8.5" />
@@ -54,6 +50,9 @@
 
   @if (construction()) {
     <image href="icons/disc-construction.svg" x="-22.78" y="0" width="477" height="420" />
+    @for (r of radii(); track r.x) {
+      <text class="radius" [attr.x]="r.x" y="224">{{ r.text }}</text>
+    }
   }
 
   <g
@@ -86,12 +85,6 @@
     }
   </g>
 
-  @if (state() === 'loading') {
-    <text class="body" x="226.665" y="365" text-anchor="middle">Loading…</text>
-  }
-  @if (state() === 'lidOpen') {
-    <text class="body" x="226.665" y="365" text-anchor="middle">Lid open, insert or remove the disc</text>
-  }
   @if (readout(); as r) {
     <text class="readout" [attr.x]="r.x" [attr.y]="r.y" [attr.text-anchor]="r.anchor">{{ r.text }}</text>
   }

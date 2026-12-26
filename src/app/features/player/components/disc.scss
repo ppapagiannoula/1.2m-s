@@ -13,6 +13,14 @@ text {
   font-size: 11px;
 }
 
+.radius {
+  fill: var(--accent);
+}
+
+.readout {
+  dominant-baseline: central;
+}
+
 .caption {
   font-size: 9px;
   font-weight: var(--font-medium);

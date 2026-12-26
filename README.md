@@ -21,9 +21,9 @@ Needs Node 24 (or 20.19+ / 22.12+).
 - Import MP3 files (picker or drag and drop) or a direct audio URL. Imports are kept in IndexedDB and never uploaded.
 - Ten-band equalizer with preamp on the Web Audio API: nine presets and an editable Custom curve.
 - Queue: add or remove tracks in the Library table. Light and dark themes. Ctrl+G shows the design grid. Space plays or pauses.
-- **Your disc** (section 05): a playlist mixing Apple Music songs and your library tracks ("To disc" in the Library table). Reorder, name it, add a note and a cover, and copy a share link.
+- **Your disc** (section 05): a playlist mixing Apple Music songs and your library tracks ("To disc" in the Library table). Reorder, name it, add a note and a cover, and share it as a link.
 - **Apple Music search:** songs, albums and artists, with 30-second previews that play on the main disc.
-- **Stations:** play or loop a sixth of the track, with the lid.
+- **Stations:** the track at every fourth station. Click a bead or caption to go there; click a lid to open it.
 
 Not built yet: Spotify, full-song Apple Music playback, multiple saved playlists. `PlaylistService` and `MusicProvider` are the starting points.
 

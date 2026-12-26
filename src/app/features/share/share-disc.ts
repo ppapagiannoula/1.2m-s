@@ -42,10 +42,7 @@ import { MAX_NAME, MAX_NOTE, MAX_SHARED, SharedEntry, encodeDisc } from './share
       <p class="hint">A link holds the first {{ maxShared }} tracks.</p>
     }
     <div class="actions">
-      <button type="button" class="link strong" (click)="copy()">Copy link</button>
-      @if (canShare) {
-        <button type="button" class="link" (click)="share()">Send…</button>
-      }
+      <button type="button" class="link strong" (click)="share()">Share</button>
     </div>
     @if (link()) {
       <input class="url" readonly aria-label="Share link" [value]="link()" (focus)="select($event)" />
@@ -106,7 +103,6 @@ export class ShareDisc {
   protected readonly maxName = MAX_NAME;
   protected readonly maxNote = MAX_NOTE;
   protected readonly maxShared = MAX_SHARED;
-  protected readonly canShare = typeof navigator.share === 'function';
   protected readonly local = ['localhost', '127.0.0.1'].includes(location.hostname);
 
   private readonly made = signal<{ url: string; items: readonly MixItem[] } | null>(null);
@@ -124,20 +120,20 @@ export class ShareDisc {
     this.made.set(null);
   }
 
-  protected async copy(): Promise<void> {
+  /** The system share sheet where there is one, otherwise the clipboard. The link is shown either way. */
+  protected async share(): Promise<void> {
     const url = this.build();
+    if (typeof navigator.share === 'function') {
+      // Rejects when the visitor closes the sheet, which is not an error.
+      await navigator.share({ title: this.collection.details().name || 'A disc for you', url }).catch(() => undefined);
+      return;
+    }
     try {
       await navigator.clipboard.writeText(url);
       this.notifications.info('Link copied.');
     } catch {
       this.notifications.error('Could not copy. Select the link below and copy it yourself.');
     }
-  }
-
-  protected async share(): Promise<void> {
-    const url = this.build();
-    // Rejects when the visitor closes the share sheet, which is not an error.
-    await navigator.share({ title: this.collection.details().name || 'A disc for you', url }).catch(() => undefined);
   }
 
   protected select(event: Event): void {

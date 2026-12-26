@@ -1,61 +1,40 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { AppearanceService } from '../../../core/services/appearance.service';
 import { STATION_COUNT, clock } from '../../../core/utils/format';
-import { Pill } from '../../../shared/components/pill';
 import { SectionHeading } from '../../../shared/components/section-heading';
 import { Disc, DiscState } from '../../player/components/disc';
 import { AudioPlayerService } from '../../player/services/audio-player.service';
 import { PlaybackService } from '../../player/services/playback.service';
 
-const SPAN = 4;
-
-/** Section 03: the track in six parts. Play one, loop it, or open the lid. */
+/** Section 03: the current track at every fourth station. Each disc works like the main one. */
 @Component({
   selector: 'app-stations-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Disc, Pill, SectionHeading],
+  imports: [Disc, SectionHeading],
   template: `
     <app-section-heading number="03" title="Stations" />
-    <div class="tools">
-      <app-pill
-        [label]="playback.lidOpen() ? 'Close lid' : 'Open lid'"
-        [pressed]="playback.lidOpen()"
-        (press)="playback.toggleLid()"
-      />
-      <p>Press a disc to play that part of the track. Loop repeats it.</p>
-    </div>
     <ul>
-      @for (part of parts(); track part.station) {
-        <li [class.current]="part.current">
-          <button
-            type="button"
-            class="play"
-            [disabled]="!player.track()"
-            [attr.aria-label]="'Play from ' + clock(part.start) + ' to ' + clock(part.end)"
-            (click)="playback.playSection(part.start, part.end, false)"
-          >
-            <app-disc
-              [time]="part.current ? player.currentTime() : part.end"
-              [duration]="player.duration()"
-              [discNumber]="playback.trackNumber() || 1"
-              [state]="discState()"
-              [construction]="appearance.grid()"
-            />
-          </button>
-          <p class="label">
-            Station {{ part.station < 10 ? '0' + part.station : part.station }}{{ part.current ? ', here' : '' }}
-          </p>
-          <p>{{ clock(part.start) }} – {{ clock(part.end) }}</p>
+      @for (n of marks; track n) {
+        <li>
+          <app-disc
+            [time]="time(n)"
+            [duration]="player.duration()"
+            [discNumber]="playback.trackNumber() || 1"
+            [state]="state(n)"
+            [interactive]="true"
+            [construction]="appearance.grid()"
+            (station)="playback.seekStation($event)"
+            (lid)="toggleLid(n)"
+          />
           <button
             type="button"
             class="link"
-            [class.strong]="part.looping"
             [disabled]="!player.track()"
-            [attr.aria-pressed]="part.looping"
-            [attr.aria-label]="'Loop from ' + clock(part.start) + ' to ' + clock(part.end)"
-            (click)="part.looping ? playback.stopLooping() : playback.playSection(part.start, part.end, true)"
+            [attr.aria-label]="'Play from station ' + n + ', ' + clock(time(n))"
+            (click)="play(n)"
           >
-            {{ part.looping ? 'Looping ✓' : 'Loop' }}
+            <span class="label">Station {{ n < 10 ? '0' + n : n }}</span>
+            <span>{{ clock(time(n)) }}</span>
           </button>
         </li>
       }
@@ -66,14 +45,6 @@ const SPAN = 4;
 
     :host {
       display: block;
-    }
-
-    .tools {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--gutter);
-      margin: 24px var(--margin) 0;
     }
 
     ul {
@@ -87,9 +58,6 @@ const SPAN = 4;
     }
 
     li {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
       grid-column: span 2;
 
       @include m.from(m.$tablet) {
@@ -101,25 +69,10 @@ const SPAN = 4;
       }
     }
 
-    .play {
-      @include m.button-reset;
-      @include m.focus-ring;
-      width: 100%;
-      margin-bottom: var(--unit);
-      transition: transform var(--motion-fast);
-
-      &:hover:not(:disabled) {
-        transform: scale(1.03);
-      }
-
-      &:disabled {
-        cursor: default;
-      }
-    }
-
-    .current .label {
-      text-decoration: underline;
-      text-underline-offset: 2px;
+    button {
+      display: flex;
+      flex-direction: column;
+      margin-top: var(--unit);
     }
   `,
 })
@@ -127,30 +80,31 @@ export class StationsSection {
   protected readonly player = inject(AudioPlayerService);
   protected readonly playback = inject(PlaybackService);
   protected readonly appearance = inject(AppearanceService);
+  protected readonly marks = [4, 8, 12, 16, 20, 24];
   protected readonly clock = clock;
 
-  protected readonly discState = computed((): DiscState => {
-    if (this.playback.lidOpen()) return 'lidOpen';
-    if (this.playback.discLoading()) return 'loading';
-    return this.player.track() ? 'ready' : 'empty';
-  });
+  /** The card whose lid was opened here. As in the design, only that disc shows it. */
+  private readonly opened = signal<number | null>(null);
+  private readonly baseState = computed((): DiscState => (this.player.track() ? 'ready' : 'empty'));
 
-  protected readonly parts = computed(() => {
-    const duration = this.player.duration();
-    const now = this.player.currentTime();
-    const loop = this.playback.loop();
-    const started = this.player.isPlaying() || now > 0;
-    return Array.from({ length: STATION_COUNT / SPAN }, (_, i) => {
-      const station = (i + 1) * SPAN;
-      const start = (i * SPAN * duration) / STATION_COUNT;
-      const end = (station * duration) / STATION_COUNT;
-      return {
-        station,
-        start,
-        end,
-        current: started && now >= start && now < end,
-        looping: loop?.start === start && loop.trackId === this.player.track()?.id,
-      };
-    });
-  });
+  protected time(station: number): number {
+    return (station / STATION_COUNT) * this.player.duration();
+  }
+
+  protected state(station: number): DiscState {
+    if (this.opened() !== station) return this.baseState();
+    if (this.playback.lidOpen()) return 'lidOpen';
+    return this.playback.discLoading() ? 'loading' : this.baseState();
+  }
+
+  /** There is one player, so this is its lid: opening stops the music, closing starts it again. */
+  protected toggleLid(station: number): void {
+    const moveHere = this.playback.lidOpen() && this.opened() !== station;
+    this.opened.set(station);
+    if (!moveHere) this.playback.toggleLid();
+  }
+
+  protected play(station: number): void {
+    this.playback.playFrom(Math.min(this.time(station), this.player.duration() - 0.5));
+  }
 }

@@ -1,15 +1,31 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { STATION_COUNT, clock } from '../../../core/utils/format';
 
 export type DiscState = 'ready' | 'empty' | 'loading' | 'lidOpen';
 
 const CX = 226.665;
 const CY = 210;
-const BEAD_RADIUS = 169;
+// As in Figma, the bead circle sits below the disc's centre, not on it.
+const BEAD_CY = 231;
+const BEAD_RADIUS = 190;
+const WIDTH = 453.33;
+/** Width of the disc in the 1920 design. */
+const DESIGN_WIDTH = 353.9;
 
-const point = (radius: number, degrees: number) => {
+const point = (radius: number, degrees: number, cy = CY) => {
   const a = (degrees * Math.PI) / 180;
-  return { x: CX + radius * Math.sin(a), y: CY - radius * Math.cos(a) };
+  return { x: CX + radius * Math.sin(a), y: cy - radius * Math.cos(a) };
 };
 
 interface Station {
@@ -41,7 +57,7 @@ export class Disc {
 
   protected readonly stations: readonly Station[] = Array.from({ length: STATION_COUNT }, (_, i) => ({
     number: i + 1,
-    ...point(BEAD_RADIUS, (i * 360) / STATION_COUNT),
+    ...point(BEAD_RADIUS, (i * 360) / STATION_COUNT, BEAD_CY),
   }));
 
   protected readonly number = computed(() => String(this.discNumber()).padStart(2, '0'));
@@ -58,20 +74,46 @@ export class Disc {
     return { from: point(48, angle), to: point(126, angle) };
   });
 
+  /** Beside the next bead; at the end of the side, above the latch. */
   protected readonly readout = computed(() => {
     if (!this.hasTime()) return null;
-    const ended = this.progress() >= 0.999;
-    const angle = this.progress() * 360;
-    const at = point(212, angle);
-    const side = Math.sin((angle * Math.PI) / 180);
+    if (this.progress() >= 0.999) return { text: 'End of side A', x: CX, y: 10, anchor: 'middle' };
+    const next = this.stations[this.filled() % STATION_COUNT];
+    const left = next.x < CX - 1;
     return {
-      text: ended ? 'End of side A' : `t ${clock(this.time())}`,
-      x: at.x,
-      y: Math.max(at.y, 10),
-      anchor: side > 0.15 ? 'start' : side < -0.15 ? 'end' : 'middle',
+      text: `t ${clock(this.time())}`,
+      x: next.x + (left ? -14 : 14),
+      y: next.y,
+      anchor: left ? 'end' : 'start',
     };
   });
 
+  /** The construction labels state radii in on-screen pixels, so they follow the rendered size. */
+  private readonly width = signal(DESIGN_WIDTH);
+  protected readonly radii = computed(() => {
+    const px = (units: number) => Math.round((units * this.width()) / WIDTH);
+    return [
+      { x: 285.5, text: `${px(54)} px` },
+      { x: 365.5, text: `r ${px(132)} px` },
+      { x: 423.5, text: `r ${px(190)} px` },
+    ];
+  });
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() => host.offsetWidth && this.width.set(host.offsetWidth));
+      observer.observe(host);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
+  protected readonly label = computed(() => {
+    const note = { ready: this.valueText(), loading: 'loading', lidOpen: 'lid open', empty: 'no disc' }[this.state()];
+    return `Disc ${this.number()}, ${note}`;
+  });
   protected readonly valueText = computed(() => `${clock(this.time())} of ${clock(this.duration())}`);
 
   protected stationTime(n: number): string {

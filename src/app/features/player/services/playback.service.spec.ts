@@ -93,17 +93,4 @@ describe('PlaybackService', () => {
     expect(audio.paused).toBe(false);
     vi.useRealTimers();
   });
-
-  it('loops a section and drops the loop when the track changes', () => {
-    playback.playSection(40, 80, true);
-    TestBed.tick();
-    audio.currentTime = 80.1;
-    audio.emit('timeupdate');
-    TestBed.tick();
-    expect(audio.currentTime).toBe(40);
-
-    playback.playTrack('b');
-    TestBed.tick();
-    expect(playback.loop()).toBeNull();
-  });
 });
