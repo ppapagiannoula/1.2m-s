@@ -1,0 +1,49 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx ng test --no-watch
+      - name: Build
+        run: npx ng build --base-href "/${{ github.event.repository.name }}/"
+      - name: Adapt the build to GitHub Pages
+        working-directory: dist/audio-object/browser
+        run: |
+          # Stylesheets ask for fonts and icons from the domain root; the site lives in a subfolder.
+          sed -i -E 's#url\((["'\'']?)/(fonts|icons)/#url(\1\2/#g' *.css *.js index.html
+          # Pages has no rewrites, so deep links such as /disc are answered by the 404 page.
+          cp index.html 404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/audio-object/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
