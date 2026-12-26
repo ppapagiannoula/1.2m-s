@@ -5,6 +5,8 @@ import { ShareDisc } from '../../share/share-disc';
 import { MixItem, itemArtist, itemTitle } from '../models/mix';
 import { CollectionService } from '../services/collection.service';
 import { PreviewPlayerService } from '../services/preview-player.service';
+import { MusicLibraryService } from '../../library/services/music-library.service';
+import { MatchSong } from './match-song';
 import { PreviewButton } from './preview-button';
 
 const DRAG_TYPE = 'application/x-collection-song';
@@ -13,13 +15,14 @@ const DRAG_TYPE = 'application/x-collection-song';
 @Component({
   selector: 'app-song-collection',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PreviewButton, ShareDisc],
+  imports: [MatchSong, PreviewButton, ShareDisc],
   templateUrl: './song-collection.html',
   styleUrl: './song-collection.scss',
 })
 export class SongCollection {
   protected readonly collection = inject(CollectionService);
   private readonly preview = inject(PreviewPlayerService);
+  private readonly library = inject(MusicLibraryService);
   protected readonly roman = roman;
   protected readonly shortClock = shortClock;
   protected readonly playback = inject(PlaybackService);
@@ -27,6 +30,12 @@ export class SongCollection {
   protected readonly itemArtist = itemArtist;
   protected readonly dragged = signal<string | null>(null);
   protected readonly announcement = signal('');
+  protected readonly matching = signal<string | null>(null);
+
+  /** Only imported files need matching: demo and URL tracks already travel with a link. */
+  protected isFile(trackId: string): boolean {
+    return this.library.find(trackId)?.origin === 'file';
+  }
 
   protected move(item: MixItem, to: number): void {
     this.collection.move(item.key, to);

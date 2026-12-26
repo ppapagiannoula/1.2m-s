@@ -29,8 +29,21 @@ describe('MusicLibraryService', () => {
         { provide: MUSIC_PROVIDERS, multi: true, useValue: { id: 't', label: 't', load: async () => [track('demo')] } },
       ],
     });
+    localStorage.clear();
     library = TestBed.inject(MusicLibraryService);
-    await library.init();
+    await library.addDemos();
+  });
+
+  it('adds and removes the demo tracks on request, keeping imports', async () => {
+    await library.importFiles([file('mine.mp3')]);
+    library.removeDemos();
+    expect(library.tracks().map((t) => t.title)).toEqual(['mine']);
+    expect(library.hasDemos()).toBe(false);
+
+    await library.addDemos();
+    await library.addDemos();
+    expect(library.tracks().map((t) => t.id)[0]).toBe('demo');
+    expect(library.tracks().length).toBe(2);
   });
 
   it('accepts MP3 by type, or by extension when the type is unknown', () => {

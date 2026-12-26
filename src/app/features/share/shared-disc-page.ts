@@ -71,15 +71,18 @@ export class SharedDiscPage {
     return entry.kind === 'demo' && this.player.track()?.id === entry.id && this.player.isPlaying();
   }
 
-  protected toggleDemo(id: string): void {
+  /** Playing a demo is asking for the demo audio, so it joins the library then and not before. */
+  protected async toggleDemo(id: string): Promise<void> {
     if (this.player.track()?.id === id && this.player.isPlaying()) this.player.pause();
     else {
+      await this.library.addDemos();
       this.preview.stop();
       this.playback.playTrack(id);
     }
   }
 
-  protected keep(): void {
+  protected async keep(): Promise<void> {
+    if (this.rows().some((r) => r.entry.kind === 'demo')) await this.library.addDemos();
     const added = this.collection.add(this.rows().flatMap((r) => r.song ?? []));
     let demos = 0;
     for (const { entry } of this.rows()) {

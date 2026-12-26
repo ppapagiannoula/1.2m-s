@@ -76,6 +76,15 @@ export class PlaybackService {
     void this.player.play();
   }
 
+  /** Puts a newly added track on the disc without playing it, unless something is playing. */
+  cue(id: string): void {
+    const track = this.library.find(id);
+    if (!track || this.player.isPlaying() || this.player.status() === 'loading') return;
+    this.sync(this.library.tracks());
+    this.closeLidNow();
+    this.player.load(track);
+  }
+
   toggle(): void {
     if (this.lidOpen() || this.discLoading()) return;
     if (this.player.isPlaying() || this.player.status() === 'loading') this.player.pause();

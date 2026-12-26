@@ -47,7 +47,6 @@ export class PreviewPlayerService {
     // Previews follow the disc's volume, and give way when the disc starts.
     effect(() => {
       audio.volume = this.player.volume();
-      audio.muted = this.player.muted();
     });
     effect(() => {
       const status = this.player.status();

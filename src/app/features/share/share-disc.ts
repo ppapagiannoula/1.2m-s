@@ -36,7 +36,9 @@ import { MAX_NAME, MAX_NOTE, MAX_SHARED, SharedEntry, encodeDisc } from './share
     </select>
 
     @if (localFiles()) {
-      <p class="hint">Imported files are listed by name only. Their audio stays in your browser.</p>
+      <p class="hint">
+        Imported files without an Apple Music match are listed by name only. Their audio stays in your browser.
+      </p>
     }
     @if (collection.items().length > maxShared) {
       <p class="hint">A link holds the first {{ maxShared }} tracks.</p>
@@ -161,6 +163,11 @@ export class ShareDisc {
     const base = { title: itemTitle(item), artist: itemArtist(item) };
     if (item.kind === 'apple') return { ...base, kind: 'apple', id: item.song.id };
     const track = this.library.find(item.trackId);
+    // A confirmed match gives the recipient the store's preview and link, not just a file name.
+    if (track?.origin === 'file' && item.match) {
+      const { id, title, artist } = item.match;
+      return { kind: 'apple', id, title, artist };
+    }
     if (track?.origin === 'sample') return { ...base, kind: 'demo', id: track.id };
     if (track?.origin === 'url') return { ...base, kind: 'url', url: track.url };
     return { ...base, kind: 'file' };

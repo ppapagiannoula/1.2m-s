@@ -63,11 +63,4 @@ describe('AudioPlayerService', () => {
     expect(audio.currentTime).toBe(100);
     expect(audio.volume).toBe(1);
   });
-
-  it('mutes, and unmutes when the volume is raised', () => {
-    player.toggleMute();
-    expect(audio.muted).toBe(true);
-    player.setVolume(0.5);
-    expect(audio.muted).toBe(false);
-  });
 });

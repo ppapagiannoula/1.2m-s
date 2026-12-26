@@ -6,7 +6,10 @@ import { Disc, DiscState } from '../../player/components/disc';
 import { AudioPlayerService } from '../../player/services/audio-player.service';
 import { PlaybackService } from '../../player/services/playback.service';
 
-/** Section 03: the current track at every fourth station. Each disc works like the main one. */
+/** Stations in each part: six equal parts of the side. */
+const PART = 4;
+
+/** Section 03: the current track in six equal parts, one disc each. Each disc works like the main one. */
 @Component({
   selector: 'app-stations-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -15,7 +18,7 @@ import { PlaybackService } from '../../player/services/playback.service';
     <app-section-heading number="03" title="Stations" />
     <ul>
       @for (n of marks; track n) {
-        <li>
+        <li [class.current]="current() === n" [attr.aria-current]="current() === n ? 'true' : null">
           <app-disc
             [time]="time(n)"
             [duration]="player.duration()"
@@ -30,11 +33,16 @@ import { PlaybackService } from '../../player/services/playback.service';
             type="button"
             class="link"
             [disabled]="!player.track()"
-            [attr.aria-label]="'Play from station ' + n + ', ' + clock(time(n))"
+            [attr.aria-label]="'Play station ' + n + ', ' + clock(time(n - part)) + ' to ' + clock(time(n))"
             (click)="play(n)"
           >
-            <span class="label">Station {{ n < 10 ? '0' + n : n }}</span>
-            <span>{{ clock(time(n)) }}</span>
+            <span class="label">
+              @if (current() === n) {
+                <span class="marker" aria-hidden="true"></span>
+              }
+              Station {{ n < 10 ? '0' + n : n }}</span
+            >
+            <span>{{ clock(time(n - part)) }} – {{ clock(time(n)) }}</span>
           </button>
         </li>
       }
@@ -72,7 +80,21 @@ import { PlaybackService } from '../../player/services/playback.service';
     button {
       display: flex;
       flex-direction: column;
+      align-items: flex-start;
       margin-top: var(--unit);
+    }
+
+    .current button {
+      font-weight: var(--font-medium);
+    }
+
+    .marker {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 5px;
+      border-radius: 50%;
+      background: currentColor;
     }
   `,
 })
@@ -82,6 +104,17 @@ export class StationsSection {
   protected readonly appearance = inject(AppearanceService);
   protected readonly marks = [4, 8, 12, 16, 20, 24];
   protected readonly clock = clock;
+  protected readonly part = PART;
+
+  /** The part that is playing, or paused part-way through. Named by its last station. */
+  protected readonly current = computed(() => {
+    const duration = this.player.duration();
+    const time = this.player.currentTime();
+    if (!this.player.track() || !duration || (!time && !this.player.isPlaying())) return null;
+    // A quarter second of slack: a seek can land just short of where it was sent.
+    const index = Math.floor(((time + 0.25) / duration) * this.marks.length);
+    return this.marks[Math.min(index, this.marks.length - 1)];
+  });
 
   /** The card whose lid was opened here. As in the design, only that disc shows it. */
   private readonly opened = signal<number | null>(null);
@@ -105,6 +138,6 @@ export class StationsSection {
   }
 
   protected play(station: number): void {
-    this.playback.playFrom(Math.min(this.time(station), this.player.duration() - 0.5));
+    this.playback.playFrom(this.time(station - PART));
   }
 }

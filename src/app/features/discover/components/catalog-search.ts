@@ -2,7 +2,14 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signa
 import { NotificationService } from '../../../core/services/notification.service';
 import { shortClock } from '../../../core/utils/format';
 import { Pill } from '../../../shared/components/pill';
-import { CatalogAlbum, CatalogArtist, CatalogError, CatalogSong, MUSIC_CATALOG } from '../models/catalog';
+import {
+  CatalogAlbum,
+  CatalogArtist,
+  CatalogError,
+  CatalogSong,
+  MUSIC_CATALOG,
+  CATALOG_MESSAGES,
+} from '../models/catalog';
 import { CollectionService } from '../services/collection.service';
 import { PreviewPlayerService } from '../services/preview-player.service';
 import { PreviewButton } from './preview-button';
@@ -21,12 +28,6 @@ interface Opened {
   readonly id: number;
   readonly name: string;
 }
-
-const MESSAGES = {
-  offline: 'Apple Music could not be reached. Check your connection.',
-  busy: 'Too many searches in a row. Wait a minute, then try again.',
-  server: 'Apple Music did not answer properly. Try again.',
-} as const;
 
 /** Search box, results and multi-select. */
 @Component({
@@ -174,7 +175,7 @@ export class CatalogSearch {
       this.status.set('done');
     } catch (error) {
       if (request.signal.aborted) return;
-      this.error.set(MESSAGES[error instanceof CatalogError ? error.kind : 'server']);
+      this.error.set(CATALOG_MESSAGES[error instanceof CatalogError ? error.kind : 'server']);
       this.status.set('error');
     }
   }

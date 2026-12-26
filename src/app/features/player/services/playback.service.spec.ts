@@ -26,7 +26,7 @@ describe('PlaybackService', () => {
     });
     player = TestBed.inject(AudioPlayerService);
     playback = TestBed.inject(PlaybackService);
-    await TestBed.inject(MusicLibraryService).init();
+    await TestBed.inject(MusicLibraryService).addDemos();
     TestBed.tick();
   });
 

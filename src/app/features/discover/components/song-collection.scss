@@ -22,6 +22,16 @@ li {
   cursor: grab;
 }
 
+// The matcher takes its own line under the row, indented past the number.
+.rows > li {
+  flex-wrap: wrap;
+}
+
+.match {
+  flex: 1 0 100%;
+  padding-left: 32px;
+}
+
 .dragged {
   opacity: 0.4;
 }

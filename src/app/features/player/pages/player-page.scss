@@ -303,10 +303,13 @@ footer {
   .list {
     grid-row: 6;
     grid-column: 1 / span 2;
+    // Top-aligned, so the two headings stay level however short the library is.
+    align-self: start;
   }
   .add {
     grid-row: 6;
     grid-column: 4;
+    align-self: start;
     margin-bottom: 60px;
   }
   .explore {

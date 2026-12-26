@@ -1,6 +1,7 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { Track } from '../../../core/models/track';
 import { NotificationService } from '../../../core/services/notification.service';
+import { PreferencesService } from '../../../core/services/preferences.service';
 import { MUSIC_PROVIDERS } from '../models/music-provider';
 import { DURATION_PROBE } from './audio-metadata';
 import { StoredTrack, TrackStore } from './track-store';
@@ -11,6 +12,8 @@ export interface ImportResult {
 }
 
 const MP3_TYPES = new Set(['audio/mpeg', 'audio/mp3']);
+
+const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
 
 export function isMp3(file: File): boolean {
   return MP3_TYPES.has(file.type) || (file.type === '' && /\.mp3$/i.test(file.name));
@@ -29,6 +32,7 @@ export class MusicLibraryService {
   private readonly store = inject(TrackStore);
   private readonly probe = inject(DURATION_PROBE);
   private readonly notifications = inject(NotificationService);
+  private readonly preferences = inject(PreferencesService);
 
   private readonly items = signal<readonly Track[]>([]);
   private readonly objectUrls = new Map<string, string>();
@@ -36,6 +40,8 @@ export class MusicLibraryService {
   private initialised: Promise<void> | undefined;
 
   readonly tracks = this.items.asReadonly();
+  /** Demo tracks are only in the library once the visitor asks for them. */
+  readonly hasDemos = computed(() => this.items().some((t) => t.origin === 'sample'));
   readonly isImporting = computed(() => this.pending() > 0);
   readonly isLoading = signal(true);
   readonly totalDuration = computed(() => this.items().reduce((sum, t) => sum + t.duration, 0));
@@ -48,10 +54,22 @@ export class MusicLibraryService {
     return this.items().find((t) => t.id === id);
   }
 
-  /** Loads provider tracks, then whatever was imported earlier. Safe to call more than once. */
+  /** Restores what was imported earlier, and the demo tracks if they were added. Safe to call more than once. */
   init(): Promise<void> {
     this.initialised ??= this.load();
     return this.initialised;
+  }
+
+  /** Puts the demo tracks at the top of the library and remembers that they were wanted. */
+  async addDemos(): Promise<void> {
+    await this.init();
+    if (this.hasDemos()) return;
+    if (await this.loadDemos()) this.preferences.write('demos', true);
+  }
+
+  removeDemos(): void {
+    this.items.update((list) => list.filter((t) => t.origin !== 'sample'));
+    this.preferences.write('demos', false);
   }
 
   async importFiles(files: Iterable<File>): Promise<ImportResult> {
@@ -144,12 +162,7 @@ export class MusicLibraryService {
   }
 
   private async load(): Promise<void> {
-    try {
-      const fromProviders = (await Promise.all(this.providers.map((p) => p.load()))).flat();
-      this.items.update((list) => [...fromProviders, ...list]);
-    } catch {
-      this.notifications.error('The demo library could not be loaded.');
-    }
+    if (this.preferences.read('demos', false, isBoolean)) await this.loadDemos();
     try {
       const restored = (await this.store.all()).map((stored) => {
         if (!stored.blob) return this.toTrack(stored, stored.url ?? '');
@@ -163,6 +176,17 @@ export class MusicLibraryService {
       this.notifications.error('Saved imports could not be restored.');
     }
     this.isLoading.set(false);
+  }
+
+  private async loadDemos(): Promise<boolean> {
+    try {
+      const demos = (await Promise.all(this.providers.map((p) => p.load()))).flat();
+      this.items.update((list) => [...demos, ...list]);
+      return demos.length > 0;
+    } catch {
+      this.notifications.error('The demo library could not be loaded.');
+      return false;
+    }
   }
 
   private toTrack(stored: StoredTrack, url: string): Track {

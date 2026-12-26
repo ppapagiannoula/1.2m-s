@@ -30,6 +30,12 @@ export interface CatalogArtist {
 
 export type CatalogErrorKind = 'offline' | 'busy' | 'server';
 
+export const CATALOG_MESSAGES: Record<CatalogErrorKind, string> = {
+  offline: 'Apple Music could not be reached. Check your connection.',
+  busy: 'Too many searches in a row. Wait a minute, then try again.',
+  server: 'Apple Music did not answer properly. Try again.',
+};
+
 export class CatalogError extends Error {
   constructor(readonly kind: CatalogErrorKind) {
     super(kind);

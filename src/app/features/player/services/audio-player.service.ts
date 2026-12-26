@@ -26,7 +26,6 @@ export class AudioPlayerService {
   private readonly _currentTime = signal(0);
   private readonly _duration = signal(0);
   private readonly _volume = signal(this.preferences.read('volume', 8 / 12, isVolume));
-  private readonly _muted = signal(false);
   private readonly _error = signal<string | null>(null);
 
   readonly status = this._status.asReadonly();
@@ -34,7 +33,6 @@ export class AudioPlayerService {
   readonly currentTime = this._currentTime.asReadonly();
   readonly duration = this._duration.asReadonly();
   readonly volume = this._volume.asReadonly();
-  readonly muted = this._muted.asReadonly();
   readonly error = this._error.asReadonly();
   readonly isPlaying = computed(() => this._status() === 'playing');
   readonly progress = computed(() => (this._duration() > 0 ? Math.min(this._currentTime() / this._duration(), 1) : 0));
@@ -142,12 +140,6 @@ export class AudioPlayerService {
     this.audio.volume = value;
     this._volume.set(value);
     this.preferences.write('volume', value);
-    if (this._muted() && value > 0) this.toggleMute();
-  }
-
-  toggleMute(): void {
-    this._muted.update((m) => !m);
-    this.audio.muted = this._muted();
   }
 
   private fail(message: string): void {

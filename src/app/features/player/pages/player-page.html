@@ -113,9 +113,11 @@
 </main>
 
 <footer>
-  <p class="credit">
-    Music: Riding Alone For Thousands Of Miles, Brick City Love Song (Bad Panda 018), CC BY-NC-SA 3.0
-  </p>
+  @if (library.hasDemos()) {
+    <p class="credit">
+      Music: Riding Alone For Thousands Of Miles, Brick City Love Song (Bad Panda 018), CC BY-NC-SA 3.0
+    </p>
+  }
   <a class="link top" href="#top">Back to top ↑</a>
   <div class="grid-toggle from-tablet">
     <app-pill label="Grid" [pressed]="appearance.grid()" (press)="appearance.toggleGrid()" />

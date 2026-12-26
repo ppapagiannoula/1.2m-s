@@ -17,15 +17,15 @@ Needs Node 24 (or 20.19+ / 22.12+).
 
 ## What works
 
-- Play, pause, stop, previous, next, shuffle, repeat, seek (24 stations), volume, mute, lid.
+- Play, pause, stop, previous, next, shuffle, repeat, seek (24 stations), volume, lid.
 - Import MP3 files (picker or drag and drop) or a direct audio URL. Imports are kept in IndexedDB and never uploaded.
 - Ten-band equalizer with preamp on the Web Audio API: nine presets and an editable Custom curve.
 - Queue: add or remove tracks in the Library table. Light and dark themes. Ctrl+G shows the design grid. Space plays or pauses.
-- **Your disc** (section 05): a playlist mixing Apple Music songs and your library tracks ("To disc" in the Library table). Reorder, name it, add a note and a cover, and share it as a link.
+- **Your disc** (section 05): a playlist mixing Apple Music songs and your library tracks ("To disc" in the Library table). Reorder, name it, add a note and a cover, and share it as a link. For an imported file you can confirm its Apple Music match, so the link carries the 30-second preview and store link; unmatched files go by name only.
 - **Apple Music search:** songs, albums and artists, with 30-second previews that play on the main disc.
-- **Stations:** the track at every fourth station. Click a bead or caption to go there; click a lid to open it.
+- **Stations:** the current track in six equal parts, with the playing part marked. Click a caption to play that part, a bead to seek, a lid to open it.
 
-Not built yet: Spotify, full-song Apple Music playback, multiple saved playlists. `PlaylistService` and `MusicProvider` are the starting points.
+Not built yet: Spotify, full-song Apple Music playback, saving several playlists or exporting them. `MusicProvider` is the starting point for another source.
 
 ## Structure
 
@@ -35,7 +35,7 @@ src/app/
   shared/      Pill, section heading, toast, grid overlay
   features/
     player/    AudioPlayerService, PlaybackService, disc, transport, volume, page
-    library/   MusicLibraryService, IndexedDB store, providers, playlists, list, table, import
+    library/   MusicLibraryService, IndexedDB store, providers, list, table, import
     discover/  Apple catalog search, preview player, collection
     equalizer/ presets, EqualizerService, bead plot, gallery
     disc-story/ "The disc" and "Stations" sections
@@ -65,7 +65,7 @@ Uses the public [iTunes Search API](https://performance-partners.apple.com/searc
 
 ## Extending
 
-**Sample audio.** The demo album streams from the Internet Archive, so it needs a connection. Edit `src/app/features/library/data/sample-tracks.json`, or regenerate it from another item (file names must start with the track number):
+**Sample audio.** The demo album is added with “Free demo audio” (and taken out with “Remove demos”). It streams from the Internet Archive, so it needs a connection. Edit `src/app/features/library/data/sample-tracks.json`, or regenerate it from another item (file names must start with the track number):
 
 ```
 node scripts/fetch-sample-library.mjs <archive-identifier> "<album>" "<licence>"

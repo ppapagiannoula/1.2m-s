@@ -83,6 +83,7 @@ export class PlayerPage {
   protected readonly time = computed(() => `${clock(this.discTime())} / ${clock(this.discDuration())}`);
   protected readonly remaining = computed(() => {
     if (this.preview.song()) return `${spokenTime(this.discDuration() - this.discTime())} of preview left`;
+    if (!this.player.track()) return '';
     if (this.player.status() === 'loading') return 'Loading audio…';
     return `${spokenTime(this.player.remaining())} remaining`;
   });

@@ -12,7 +12,7 @@
   <ol class="rows">
     @for (item of collection.items(); track item.key; let i = $index, first = $first, last = $last) {
       <li
-        draggable="true"
+        [attr.draggable]="matching() === item.key ? null : 'true'"
         [class.dragged]="dragged() === item.key"
         (dragstart)="dragStart($event, item.key)"
         (dragover)="dragOver($event)"
@@ -68,6 +68,9 @@
           </button>
           <button type="button" [attr.aria-label]="'Remove ' + itemTitle(item)" (click)="remove(item)">×</button>
         </div>
+        @if (item.kind === 'library' && isFile(item.trackId)) {
+          <app-match-song class="match" [item]="item" (openChange)="matching.set($event ? item.key : null)" />
+        }
       </li>
     }
   </ol>

@@ -10,6 +10,8 @@ export type MixItem =
       readonly title: string;
       readonly artist: string;
       readonly duration: number;
+      /** The store song the visitor confirmed is this file. A shared link sends it in the file's place. */
+      readonly match?: CatalogSong;
     };
 
 export interface MixDetails {

@@ -11,7 +11,11 @@ const isSongs = (v: unknown): v is CatalogSong[] => Array.isArray(v) && v.every(
 
 const isItems = (v: unknown): v is MixItem[] =>
   Array.isArray(v) &&
-  v.every((i) => typeof i?.key === 'string' && (i.kind === 'apple' ? isSong(i.song) : typeof i.title === 'string'));
+  v.every(
+    (i) =>
+      typeof i?.key === 'string' &&
+      (i.kind === 'apple' ? isSong(i.song) : typeof i.title === 'string' && (!i.match || isSong(i.match))),
+  );
 
 const isDetails = (v: unknown): v is MixDetails =>
   typeof (v as MixDetails)?.name === 'string' &&
@@ -52,6 +56,11 @@ export class CollectionService {
     if (this.has(key)) return;
     const { id: trackId, title, artist, duration } = track;
     this.commit([...this.list(), { kind: 'library', key, trackId, title, artist, duration }]);
+  }
+
+  /** Records, or with undefined forgets, the store song that matches a library track. */
+  setMatch(key: string, match: CatalogSong | undefined): void {
+    this.commit(this.list().map((i) => (i.key === key && i.kind === 'library' ? { ...i, match } : i)));
   }
 
   remove(key: string): void {
