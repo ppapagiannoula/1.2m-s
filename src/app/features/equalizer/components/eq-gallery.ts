@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { SectionHeading } from '../../../shared/components/section-heading';
 import { CUSTOM_ID, MAX_PRESET_NAME } from '../data/presets';
@@ -9,7 +10,7 @@ import { EqChange } from './eq-plot';
 @Component({
   selector: 'app-eq-gallery',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EqCard, SectionHeading],
+  imports: [EqCard, NgTemplateOutlet, SectionHeading],
   templateUrl: './eq-gallery.html',
   styleUrl: './eq-gallery.scss',
 })

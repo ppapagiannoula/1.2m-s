@@ -1,5 +1,6 @@
 // Shared building blocks. Load with: @use 'mixins' as m;
 @forward 'breakpoints';
+@use 'breakpoints' as *;
 
 @mixin text-body {
   font-size: var(--text-body);
@@ -63,6 +64,25 @@
     &:hover {
       background: var(--ink);
       color: var(--paper);
+    }
+  }
+}
+
+// On phones, cards sit in one row that is swiped sideways, one card at a time.
+@mixin swipe-row($card) {
+  @include until($tablet) {
+    display: flex;
+    gap: var(--gutter);
+    overflow-x: auto;
+    padding-inline: var(--margin);
+    scroll-padding-inline: var(--margin);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    > * {
+      flex: none;
+      width: $card;
+      scroll-snap-align: start;
     }
   }
 }

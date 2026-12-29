@@ -25,19 +25,7 @@
     (choose)="equalizer.select(custom)"
     (change)="edit($event)"
   >
-    <form class="foot" (submit)="save($event, name)">
-      <input
-        #name
-        type="text"
-        required
-        pattern=".*\S.*"
-        autocomplete="off"
-        placeholder="Name this preset"
-        aria-label="Name this preset"
-        [maxLength]="maxName"
-      />
-      <button type="submit" class="link strong">Save preset</button>
-    </form>
+    <div class="from-tablet"><ng-container [ngTemplateOutlet]="saveForm" /></div>
   </app-eq-card>
 
   @for (preset of equalizer.savedPresets(); track preset.id) {
@@ -58,5 +46,24 @@
       </button>
     </app-eq-card>
   }
-  <p class="hint quiet">Saved presets stay in this browser.</p>
+  <p class="hint quiet from-tablet">Saved presets stay in this browser.</p>
 </div>
+
+<p class="swipe-hint only-mobile">Swipe for all presets <span class="arrow right" aria-hidden="true">↓</span></p>
+<div class="save only-mobile"><ng-container [ngTemplateOutlet]="saveForm" /></div>
+
+<ng-template #saveForm>
+  <form class="foot" (submit)="save($event, name)">
+    <input
+      #name
+      type="text"
+      required
+      pattern=".*\S.*"
+      autocomplete="off"
+      placeholder="Name this preset"
+      aria-label="Name this preset"
+      [maxLength]="maxName"
+    />
+    <button type="submit" class="link strong">Save preset</button>
+  </form>
+</ng-template>

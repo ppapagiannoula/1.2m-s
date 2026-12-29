@@ -10,10 +10,6 @@ ul {
   button {
     display: block;
 
-    @media (pointer: coarse) {
-      min-height: var(--touch-row);
-    }
-
     &:disabled {
       opacity: 0.5;
       cursor: default;

@@ -29,10 +29,6 @@ li {
 .number {
   width: 56px;
   flex: none;
-
-  @include m.until(m.$tablet) {
-    width: 28px;
-  }
 }
 
 .title {

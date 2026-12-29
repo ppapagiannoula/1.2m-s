@@ -18,21 +18,16 @@ table {
 // Rules run from margin to margin while the cells sit on the page grid.
 tr {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) 44px 60px 56px;
-  column-gap: 12px;
-  align-items: center;
-  min-height: 44px;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-content: center;
+  min-height: 36px;
   margin-inline: var(--margin);
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--tint);
 
   @include m.from(m.$tablet) {
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     column-gap: var(--gutter);
-    min-height: 36px;
-  }
-
-  @media (pointer: coarse) {
-    min-height: 44px;
+    border-color: var(--rule);
   }
 }
 
@@ -76,8 +71,7 @@ td.source {
 
 .source,
 .stations,
-.per,
-.wide {
+.per {
   display: none;
 }
 
@@ -85,12 +79,57 @@ td.source {
   grid-column: 1 / -1;
 }
 
+// Two lines to a track: title and length, then its queue and disc actions.
 @include m.until(m.$tablet) {
-  .queue .quiet,
-  .disc .quiet {
-    display: block;
-    margin-left: 0;
+  table {
+    margin-top: var(--rule-gap);
   }
+
+  thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  tbody tr:first-child {
+    border-top: 1px solid var(--tint);
+  }
+
+  tbody td {
+    grid-row: 1;
+  }
+
+  tbody .title {
+    grid-column: 2;
+    position: relative;
+  }
+
+  tbody .length {
+    grid-column: 3;
+    text-align: right;
+  }
+
+  tbody .queue {
+    grid-area: 2 / 2;
+  }
+
+  tbody .disc {
+    grid-area: 2 / 3;
+    text-align: right;
+  }
+
+  .current .title::before {
+    content: '';
+    @include m.bead(6px);
+    position: absolute;
+    top: 3px;
+    left: -12px;
+    background: var(--accent);
+  }
+}
+
+.note {
+  margin: 12px var(--margin) 0;
+  opacity: 0.6;
 }
 
 @include m.from(m.$tablet) {
@@ -115,12 +154,6 @@ td.source {
   }
   .disc {
     grid-column: 11 / span 2;
-  }
-  .wide {
-    display: inline;
-  }
-  .narrow {
-    display: none;
   }
 }
 

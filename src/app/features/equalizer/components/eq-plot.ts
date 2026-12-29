@@ -7,9 +7,9 @@ export interface EqChange {
   readonly db: number;
 }
 
-/** First column and spacing: eleven columns with the preamp, ten without. */
-const WITH_PREAMP = { start: 7, step: 44.1 };
-const BANDS_ONLY = { start: -27, step: 47.5 };
+const COLUMN = 47.5;
+/** The preamp has no beads here: it only starts the curve, one column before the first band. */
+const PREAMP_X = -27;
 const ZERO_Y = 100.5;
 const LEVELS = [12, 9, 6, 3, 0, -3, -6, -9, -12];
 const yFor = (db: number) => ZERO_Y - db * 4;
@@ -27,13 +27,10 @@ export class EqPlot {
   readonly settings = input.required<EqSettings>();
   readonly editable = input(false);
   readonly curve = input(false);
-  /** Draws the preamp as a column of its own. Otherwise it only starts the curve. */
-  readonly preamp = input(false);
   readonly change = output<EqChange>();
 
   private readonly all = computed(() => {
     const { preamp, gains } = this.settings();
-    const { start, step } = this.preamp() ? WITH_PREAMP : BANDS_ONLY;
     return [preamp, ...gains].map((db, i) => {
       const steps = Math.round(db / GAIN_STEP);
       return {
@@ -41,7 +38,7 @@ export class EqPlot {
         name: i === 0 ? 'pre' : label(BANDS[i - 1]),
         db,
         text: signed(db),
-        x: start + i * step,
+        x: PREAMP_X + i * COLUMN,
         beads: LEVELS.map((level) => {
           const k = level / GAIN_STEP;
           const on = k === 0 || (k > 0 ? k <= steps : k >= steps && steps < 0);
@@ -51,7 +48,7 @@ export class EqPlot {
     });
   });
 
-  protected readonly columns = computed(() => (this.preamp() ? this.all() : this.all().slice(1)));
+  protected readonly columns = computed(() => this.all().slice(1));
 
   /** Smooth line through the column values (Catmull-Rom as cubic Béziers). */
   protected readonly path = computed(() => {

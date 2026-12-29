@@ -26,6 +26,12 @@
   }
 }
 
+// Under a row that is swiped sideways.
+.swipe-hint {
+  margin: 12px var(--margin) 0;
+  opacity: 0.6;
+}
+
 // Marks what is playing or in use.
 .dot {
   @include m.bead(7px);

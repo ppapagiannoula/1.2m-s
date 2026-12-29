@@ -14,6 +14,7 @@ import {
 import { AppearanceService } from '../../../core/services/appearance.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { clock, spokenTime, trackWord } from '../../../core/utils/format';
+import { goToSection, takeRequestedSection } from '../../../core/utils/go-to-section';
 import { observeSize } from '../../../core/utils/observe-size';
 import { Pill } from '../../../shared/components/pill';
 import { ThemeToggle } from '../../../shared/components/theme-toggle';
@@ -21,7 +22,6 @@ import { PreviewPlayerService } from '../../discover/services/preview-player.ser
 import { DiscoverSection } from '../../discover/components/discover-section';
 import { DiscSection } from '../../disc-story/components/disc-section';
 import { StationsSection } from '../../disc-story/components/stations-section';
-import { EqCompact } from '../../equalizer/components/eq-compact';
 import { EqGallery } from '../../equalizer/components/eq-gallery';
 import { AddAudio } from '../../library/components/add-audio';
 import { DropZone } from '../../library/components/drop-zone';
@@ -29,6 +29,7 @@ import { LibraryList } from '../../library/components/library-list';
 import { LibraryTable } from '../../library/components/library-table';
 import { MusicLibraryService } from '../../library/services/music-library.service';
 import { Disc, DiscState } from '../components/disc';
+import { GridDock } from '../components/grid-dock';
 import { Transport } from '../components/transport';
 import { Volume } from '../components/volume';
 import { AudioPlayerService } from '../services/audio-player.service';
@@ -39,12 +40,12 @@ import { PlaybackService } from '../services/playback.service';
   selector: 'app-player-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    GridDock,
     AddAudio,
     Disc,
     DiscSection,
     DiscoverSection,
     DropZone,
-    EqCompact,
     EqGallery,
     LibraryList,
     LibraryTable,
@@ -65,7 +66,7 @@ export class PlayerPage {
   private readonly notifications = inject(NotificationService);
   protected readonly preview = inject(PreviewPlayerService);
 
-  /** Rendered later than the page itself, so the browser cannot find it for an address ending in #library. */
+  /** Rendered later than the page itself, so a requested section has to wait for it. */
   private readonly libraryTable = viewChild<string, ElementRef<HTMLElement>>('libraryTable', { read: ElementRef });
   private readonly first = viewChild.required<ElementRef<HTMLElement>>('first');
 
@@ -107,8 +108,8 @@ export class PlayerPage {
     void this.library.init();
     // After rendering: the sections above it need their height first.
     afterRenderEffect(() => {
-      const table = this.libraryTable()?.nativeElement;
-      if (table && location.hash === '#library') table.scrollIntoView({ behavior: 'instant' });
+      const requested = this.libraryTable() && takeRequestedSection();
+      if (requested) goToSection(requested, 'instant');
     });
     effect(() => {
       const message = this.player.error();

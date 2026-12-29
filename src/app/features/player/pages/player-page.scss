@@ -10,8 +10,10 @@
   // until its bottom edge is visible, then pins.
   position: sticky;
   top: min(0px, 100svh - var(--first-height, 0px));
+  // The list fills what the window leaves, so “Then read” ends the first screen.
+  grid-template-rows: repeat(6, auto) minmax(min-content, calc(100svh - 617px));
   align-content: start;
-  padding-block: var(--margin);
+  padding-block: var(--margin) 0;
 }
 
 // Low-specificity default so every placement below can override it.
@@ -32,10 +34,6 @@ header {
   }
 }
 
-.mark {
-  @include m.mark;
-}
-
 .grid-spec {
   position: absolute;
   top: calc(var(--margin) + 20px);
@@ -44,63 +42,54 @@ header {
 
 .disc {
   grid-row: 2;
-  width: min(307px, 100%);
+  width: min(283px, 100%);
   justify-self: center;
-  margin-top: 20px;
+  margin-top: 28px;
 }
-
 .transport {
   grid-row: 3;
-  margin-top: 16px;
+  margin-top: 28px;
 }
 .toggles {
   grid-row: 4;
   display: flex;
   gap: 16px;
-  margin-top: 12px;
+  margin-top: 16px;
 }
-.now {
-  grid-row: 5;
-  grid-column: 1 / span 3;
-  margin-top: 28px;
-}
+.now,
 .time {
   grid-row: 5;
+  margin-top: 48px;
+}
+.now {
+  padding-right: 117px; // Long titles wrap before they reach the time.
+}
+.time {
   grid-column: 3 / -1;
   justify-self: end;
-  margin-top: 28px;
 }
 .volume {
   grid-row: 6;
-  margin-top: 20px;
+  margin-top: 36px;
 }
-.eq {
+.list {
   grid-row: 7;
-  margin-top: 28px;
-}
-.grid-toggle {
-  grid-row: 8;
-  grid-column: 1 / span 2;
-  margin-top: 105px;
+  align-self: end;
+  margin-top: 36px;
 }
 .explore {
   grid-row: 8;
-  grid-column: 3 / -1;
-  justify-self: end;
-  align-self: center;
-  margin-top: 105px;
-}
-.about {
-  grid-row: 9;
-  margin-top: 60px;
-}
-.list {
-  grid-row: 10;
-  margin-top: 40px;
+  justify-self: start;
+  margin-top: 24px;
 }
 .add {
-  grid-row: 11;
-  margin-top: 40px;
+  grid-row: 9;
+  margin-top: 72px;
+}
+.about {
+  grid-row: 10;
+  max-width: 300px;
+  margin-top: 36px;
 }
 
 .error {
@@ -113,38 +102,50 @@ header {
   background: var(--paper);
 }
 .block {
-  // --gap is the space above the section in the 1920 design. Smaller screens scale it down.
+  // --gap is the space above the section in the 1920 design, scaled down for smaller screens.
+  // --phone-gap is the same in the phone design.
   --gap: 208;
+  --phone-gap: 80px;
   display: block;
-  margin-top: clamp(93px, calc(var(--gap) / 1920 * 100vw), calc(var(--gap) * 1px));
+  margin-top: var(--phone-gap);
   scroll-margin-top: var(--margin);
 }
 #equalizer {
   --gap: 254;
+  --phone-gap: 96px;
 }
 app-stations-section.block {
   --gap: 292;
+  --phone-gap: 96px;
 }
 #library {
   --gap: 255;
+  --phone-gap: 120px;
 }
 #discover {
   --gap: 203;
+  --phone-gap: 108px;
 }
 
 footer {
-  @include m.page-grid;
-  margin-top: 54px;
-  padding-block: 0 var(--margin);
-  row-gap: var(--unit);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--unit) var(--gutter);
+  margin: 96px var(--margin) 36px;
+  padding-top: var(--unit);
+  border-top: 1px solid var(--tint);
 
   > * {
+    grid-column: auto;
+  }
+
+  .credit {
     grid-column: 1 / -1;
+    opacity: 0.6;
   }
 
   .top {
-    order: -1;
-    justify-self: center;
+    justify-self: start;
   }
 }
 
@@ -152,6 +153,7 @@ footer {
   .first {
     grid-template-rows: auto auto auto auto auto minmax(24px, 1fr) auto auto;
     min-height: max(100svh, 760px);
+    padding-bottom: var(--margin);
   }
 
   header {
@@ -187,6 +189,7 @@ footer {
   .now {
     grid-row: 4;
     grid-column: 1 / span 4;
+    padding-right: 0;
   }
   .time {
     grid-row: 4;
@@ -200,6 +203,7 @@ footer {
   .about {
     grid-row: 5;
     grid-column: 1 / span 7;
+    max-width: none;
     margin-top: 24px;
   }
   .now,
@@ -230,34 +234,22 @@ footer {
     display: none; // No room beside the pill. The About text says the same.
   }
 
-  // The Grid button stays in reach while the page scrolls.
-  .grid-dock {
-    @include m.page-grid;
-    position: fixed;
-    inset: auto 0 16px;
-    z-index: calc(var(--layer-grid) + 1);
-    pointer-events: none;
-
-    app-pill {
-      display: block;
-      grid-column: 9;
-      width: var(--pill-width);
-      border-radius: var(--radius-pill);
-      background: var(--paper);
-      pointer-events: auto;
-    }
+  .block {
+    margin-top: clamp(93px, calc(var(--gap) / 1920 * 100vw), calc(var(--gap) * 1px));
   }
 
   footer {
-    margin-top: 60px;
-    padding-bottom: 27px;
+    @include m.page-grid;
+    margin: 60px 0 0;
+    padding-block: 0 27px;
+    border: 0;
 
     > * {
-      order: 0;
       grid-row: 1;
       align-self: center;
     }
     .credit {
+      opacity: 1;
       grid-column: 1 / span 6;
     }
     .top {
@@ -324,9 +316,6 @@ footer {
     grid-column: 7 / span 2;
     justify-self: start;
     margin-bottom: 0;
-  }
-  .grid-dock app-pill {
-    grid-column: 10;
   }
   .note {
     display: block;

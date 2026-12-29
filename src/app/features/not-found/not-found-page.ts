@@ -13,7 +13,7 @@ import { Disc } from '../player/components/disc';
       <header>
         <a class="link" routerLink="/"><span class="strong">1.2 m/s</span>, an audio object</a>
         <nav>
-          <a class="link" routerLink="/" fragment="library">Library</a>
+          <a class="link" routerLink="/" [state]="{ section: 'library' }">Library</a>
           <app-theme-toggle />
         </nav>
       </header>

@@ -15,9 +15,6 @@
   @for (option of kinds; track option.id) {
     <app-pill [label]="option.label" [pressed]="kind() === option.id" (press)="setKind(option.id)" />
   }
-  @if (collection.items().length; as count) {
-    <a class="link only-mobile" href="#collection">Your disc, {{ count }} ↓</a>
-  }
 </div>
 
 <p class="visually-hidden" role="status">{{ announcement() }}</p>

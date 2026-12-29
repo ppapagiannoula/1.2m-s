@@ -49,20 +49,15 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 
     :host {
       display: flex;
-      gap: 20px;
-
-      @include m.from(m.$tablet) {
-        --size: 20px;
-        gap: 19.67px;
-      }
+      gap: 19.67px;
     }
 
     button {
       @include m.button-reset;
       @include m.focus-ring(6px);
       @include m.hit-area(7px);
-      width: var(--size, var(--control-size));
-      height: var(--size, var(--control-size));
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
 
       &:disabled {

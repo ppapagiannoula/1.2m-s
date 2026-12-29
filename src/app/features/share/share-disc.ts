@@ -52,7 +52,7 @@ import { MAX_NAME, MAX_NOTE, MAX_SHARED, SharedEntry, encodeDisc } from './share
       <p class="strong" role="status">{{ status() }}</p>
     </div>
     <input
-      class="url"
+      class="url from-tablet"
       readonly
       aria-label="Share link"
       [value]="shortLink()"
@@ -129,6 +129,10 @@ import { MAX_NAME, MAX_NOTE, MAX_SHARED, SharedEntry, encodeDisc } from './share
     .open {
       display: inline-block;
       margin-top: var(--unit);
+
+      @include m.until(m.$tablet) {
+        margin-top: 18px;
+      }
     }
   `,
 })

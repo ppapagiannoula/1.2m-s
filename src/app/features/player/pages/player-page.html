@@ -3,7 +3,6 @@
 <main id="top">
   <div #first class="first">
     <header>
-      <span class="mark only-mobile" aria-hidden="true"></span>
       <h1><span class="strong">1.2 m/s</span>, an audio object</h1>
       <nav>
         <a class="link from-tablet" href="#library">Library</a>
@@ -57,7 +56,7 @@
         <p>{{ song.artist }}</p>
       } @else if (player.track(); as track) {
         <p>
-          <span class="strong">{{ track.title }}</span><span class="from-tablet">, {{ position() }}</span>
+          <span class="strong">{{ track.title }}</span>, {{ position() }}
         </p>
         <p>{{ track.artist }}</p>
       } @else {
@@ -84,8 +83,6 @@
 
     <app-volume class="volume" [value]="player.volume()" (change)="player.setVolume($event)" />
 
-    <app-eq-compact class="eq only-mobile" />
-
     <app-library-list class="list" />
     <app-add-audio class="add" />
 
@@ -93,12 +90,6 @@
       ><span class="from-tablet">Set the sound, then read</span><span class="only-mobile">Then read</span>
       <span class="arrow" aria-hidden="true">↓</span></a
     >
-    <app-pill
-      class="grid-toggle only-mobile"
-      label="Grid"
-      [pressed]="appearance.grid()"
-      (press)="appearance.toggleGrid()"
-    />
     <p class="note from-tablet">Local files stay in your browser</p>
   </div>
 
@@ -113,9 +104,7 @@
   </div>
 </main>
 
-<div class="grid-dock from-tablet">
-  <app-pill label="Grid" [pressed]="appearance.grid()" (press)="appearance.toggleGrid()" />
-</div>
+<app-grid-dock />
 
 <footer>
   @if (library.hasDemos()) {
@@ -124,5 +113,5 @@
     </p>
   }
   <a class="link top" href="#top">Back to top <span class="arrow" aria-hidden="true">↑</span></a>
-  <p class="note from-tablet">Local files stay in your browser</p>
+  <p class="note">Local files stay in your browser</p>
 </footer>

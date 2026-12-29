@@ -46,10 +46,10 @@
               [attr.aria-label]="'Add ' + track.title + ' to queue'"
               (click)="playback.enqueue(track.id)"
             >
-              + <span class="wide">Add to queue</span><span class="narrow">Queue</span>
+              + Add to queue
             </button>
           } @else {
-            <span><span class="wide">In queue, </span>{{ position ? 'then' : 'next' }}</span>
+            <span>In queue, {{ position ? 'then' : 'next' }}</span>
             <button
               type="button"
               class="link quiet"
@@ -90,3 +90,6 @@
     }
   </tbody>
 </table>
+@if (library.tracks().length) {
+  <p class="note only-mobile">{{ sources() }} · {{ stations }} stations each</p>
+}

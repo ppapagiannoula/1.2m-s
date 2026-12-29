@@ -9,6 +9,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     </h2>
     <ng-content />`,
   styles: `
+    @use 'mixins' as m;
+
     :host {
       display: flex;
       justify-content: space-between;
@@ -20,6 +22,20 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
     :host(.solid) {
       border-color: var(--ink);
+    }
+
+    // On phones every section opens on a solid line.
+    @include m.until(m.$tablet) {
+      :host {
+        border-color: var(--ink);
+        padding-bottom: 11px;
+      }
+
+      h2 span {
+        font-size: var(--text-body);
+        font-weight: inherit;
+        letter-spacing: inherit;
+      }
     }
 
     h2 {

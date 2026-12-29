@@ -6,12 +6,8 @@
 
 .body {
   @include m.page-grid;
-  row-gap: 24px;
-  margin-top: 25px;
-
-  @include m.from(m.$tablet) {
-    margin-top: var(--rule-gap);
-  }
+  row-gap: 36px;
+  margin-top: var(--rule-gap);
 }
 
 .notes,
@@ -21,7 +17,6 @@ dl {
 }
 
 .drawing {
-  order: -1;
   width: 100%;
   max-width: 579.5px;
   aspect-ratio: 484 / 420;
@@ -51,7 +46,6 @@ dl > div {
 
 @include m.from(m.$tablet) {
   .drawing {
-    order: 0;
     grid-column: 1 / -1;
     grid-row: 1;
   }

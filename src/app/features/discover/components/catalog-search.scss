@@ -73,11 +73,6 @@ input[type='checkbox'] {
 .duration {
   flex: none;
   width: 17%;
-
-  @include m.until(m.$tablet) {
-    width: auto;
-    margin-right: 12px;
-  }
 }
 
 .add {
@@ -88,6 +83,42 @@ input[type='checkbox'] {
 
 .store {
   flex: none;
+}
+
+// Two lines at the right: the length over the action. The store link is on the preview bar.
+@include m.until(m.$tablet) {
+  .rows > li:has(.add) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: center;
+  }
+
+  app-preview-button,
+  .text {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .duration,
+  .add {
+    grid-column: 3;
+    width: auto;
+    text-align: right;
+  }
+
+  .duration {
+    align-self: end;
+  }
+
+  .add {
+    align-self: start;
+  }
+
+  li > input,
+  .store,
+  .text .quiet {
+    display: none;
+  }
 }
 
 .pick {

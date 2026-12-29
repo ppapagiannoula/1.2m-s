@@ -199,13 +199,4 @@ text {
     stroke-width: 0.8;
     fill: var(--ink);
   }
-
-  // Too small to letter, and the card's own caption gives the time.
-  @include m.until(m.$tablet) {
-    .caption,
-    .body,
-    .readout {
-      display: none;
-    }
-  }
 }

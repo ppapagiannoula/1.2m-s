@@ -46,6 +46,9 @@ const PART = 4;
         </li>
       }
     </ul>
+    <p class="swipe-hint only-mobile">
+      Swipe through the stations <span class="arrow right" aria-hidden="true">↓</span>
+    </p>
   `,
   styles: `
     @use 'mixins' as m;
@@ -56,21 +59,21 @@ const PART = 4;
 
     ul {
       @include m.page-grid;
-      row-gap: 24px;
-      margin-top: 24px;
+      @include m.swipe-row(min(330px, 100vw - 2 * var(--margin)));
+      margin-top: var(--rule-gap);
+
+      @include m.until(m.$tablet) {
+        padding-bottom: 6px; // The lowest bead hangs below the drawing.
+        margin-bottom: -6px;
+      }
 
       @include m.from(m.$tablet) {
         row-gap: 72px;
-        margin-top: 36px;
       }
     }
 
     li {
-      grid-column: span 2;
-
-      @include m.from(m.$tablet) {
-        grid-column: span 4;
-      }
+      grid-column: span 4;
     }
 
     app-disc {

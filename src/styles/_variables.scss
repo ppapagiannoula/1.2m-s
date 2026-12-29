@@ -9,12 +9,12 @@
   --columns: 4;
 
   --row-height: 18px;
-  --touch-row: 32px; // List rows under a finger.
+  --touch-row: 32px; // Rows with controls of their own, under a finger.
   --control-size: 24px;
   --pill-width: 72px;
   --bead-size: 9px;
-  --section-gap: 52px;
-  --rule-gap: 13px;
+  --section-gap: 48px;
+  --rule-gap: 36px;
 
   --radius-pill: 999px;
   --shadow-none: none; // The design is flat. Replace to add elevation to notices and tooltips.

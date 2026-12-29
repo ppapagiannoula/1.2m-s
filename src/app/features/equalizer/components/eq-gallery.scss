@@ -11,12 +11,10 @@
 
 .grid {
   @include m.page-grid;
-  margin-top: 13px;
-  row-gap: 32px;
+  @include m.swipe-row(455px);
+  margin-top: var(--rule-gap);
 
   > * {
-    grid-column: span 4;
-
     @include m.from(m.$tablet) {
       grid-column: span 6;
     }
@@ -40,6 +38,16 @@
   align-items: flex-start;
   gap: var(--gutter);
   margin-top: 22px;
+
+  // Beside the description, so every card in the row is as tall as its curve.
+  .grid & {
+    @include m.until(m.$tablet) {
+      position: absolute;
+      top: 24px;
+      right: 0;
+      margin-top: 0;
+    }
+  }
 }
 
 input {
@@ -47,6 +55,18 @@ input {
   flex: 1;
   max-width: 297px;
   padding-bottom: 3px;
+
+  @include m.until(m.$tablet) {
+    max-width: 200px;
+  }
+}
+
+.save {
+  margin: 24px var(--margin) 0;
+
+  .foot {
+    margin-top: 0;
+  }
 }
 
 .hint {

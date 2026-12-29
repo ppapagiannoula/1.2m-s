@@ -13,10 +13,6 @@ ol {
   max-height: calc(8 * var(--unit));
   overflow-y: auto;
   scrollbar-width: thin;
-
-  @media (pointer: coarse) {
-    max-height: calc(8 * var(--touch-row));
-  }
 }
 
 button {
@@ -27,10 +23,6 @@ button {
   align-items: center;
   width: 100%;
   white-space: nowrap;
-
-  @media (pointer: coarse) {
-    min-height: var(--touch-row);
-  }
 }
 
 .number {
