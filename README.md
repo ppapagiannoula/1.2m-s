@@ -4,6 +4,8 @@ A music player drawn as a compact disc. Angular 21, standalone components, Signa
 
 Design: [Figma](https://www.figma.com/design/DIuWABpMhk5qlZRYMT9y9x/1.2-m-s?node-id=1-4). Original brief: [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md).
 
+Live at https://onepointtwo.space. Every push to `main` is tested, built and deployed to GitHub Pages by `.github/workflows/deploy.yml`.
+
 ## Run
 
 Needs Node 24 (or 20.19+ / 22.12+).
