@@ -13,14 +13,24 @@ import { PreviewPlayerService } from '../services/preview-player.service';
       [disabled]="!song().previewUrl"
       [attr.aria-label]="label()"
       [attr.title]="song().previewUrl ? null : 'No preview available'"
-      [style.--progress]="state() === 'idle' ? 0 : preview.progress()"
       (click)="preview.toggle(song())"
     >
       @if (song().artworkUrl) {
-        <img [src]="song().artworkUrl" alt="" width="48" height="48" loading="lazy" />
+        <img [src]="song().artworkUrl" alt="" width="36" height="36" loading="lazy" />
       }
       @if (song().previewUrl) {
-        <span class="badge" aria-hidden="true"></span>
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          @if (state() === 'playing') {
+            <circle class="ring" cx="18" cy="18" r="14.5" opacity="0.35" />
+            <circle class="ring" cx="18" cy="18" r="11" opacity="0.7" />
+          }
+          <circle class="dot" cx="18" cy="18" r="7" />
+          @if (state() === 'playing' || state() === 'loading') {
+            <path class="glyph" d="M16 15.5v5M20 15.5v5" />
+          } @else {
+            <path class="glyph play" d="M16.5 15.2 20.5 18l-4 2.8z" />
+          }
+        </svg>
       }
     </button>
   `,

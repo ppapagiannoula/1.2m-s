@@ -1,9 +1,11 @@
 @use 'mixins' as m;
+@use '../discover/components/rows' as r;
+
+@include r.rows;
 
 main {
   @include m.page-grid;
   align-content: start;
-  row-gap: var(--section-gap);
   padding-block: var(--margin) calc(var(--section-gap) * 2);
 }
 
@@ -13,21 +15,21 @@ header,
   grid-column: 1 / -1;
 }
 
-.intro {
-  display: grid;
-  justify-items: start;
-  align-content: start;
-  gap: var(--unit);
-
-  app-disc {
-    justify-self: center;
-    width: min(307px, 100%);
-  }
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--unit);
 }
 
-.cover {
-  width: 96px;
-  height: 96px;
+.intro,
+.tracks {
+  margin-top: 32px;
+}
+
+app-disc {
+  width: min(283px, 100%);
+  margin: 0 auto 36px;
 }
 
 .note {
@@ -35,36 +37,77 @@ header,
   overflow-wrap: anywhere;
 }
 
-ol {
+.keep {
   margin-top: var(--unit);
 }
 
-li {
+.copy {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-block: var(--unit);
-  border-bottom: 1px solid var(--rule);
+  gap: 16px;
+  margin-top: var(--unit);
+}
+
+.cover {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin-top: 24px;
 }
 
 .number {
-  width: 20px;
+  width: 40px;
   flex: none;
+
+  @include m.until(m.$tablet) {
+    width: 24px;
+  }
 }
 
-.play {
-  width: 48px;
+// Stands in for artwork: a demo track plays from here, a file or address has nothing to play.
+.square {
+  @include m.button-reset;
+  @include m.focus-ring;
   flex: none;
-  text-align: center;
+  width: 36px;
+  height: 36px;
+  background: radial-gradient(circle, var(--ink) 6.6px, transparent 7px) var(--tint);
+
+  &.playing {
+    background: radial-gradient(
+        circle,
+        var(--ink) 6.6px,
+        transparent 7px 10.5px,
+        var(--ink) 11px 11.5px,
+        transparent 12px
+      )
+      var(--tint);
+  }
+
+  &.empty {
+    background: var(--tint);
+    cursor: default;
+  }
 }
 
-.text {
-  min-width: 0;
-  overflow-wrap: anywhere;
+.duration {
+  flex: none;
+  width: 43%;
+
+  @include m.until(m.$desktop) {
+    width: auto;
+    margin-right: 12px;
+  }
 }
 
-.quiet {
-  opacity: 0.65;
+.store {
+  flex: none;
+  min-width: 78px;
+  text-align: right;
+
+  &:empty {
+    min-width: 0;
+  }
 }
 
 .error {
@@ -73,7 +116,7 @@ li {
 }
 
 .credit {
-  margin-top: 24px;
+  margin-block: 11px 24px;
 }
 
 @include m.from(m.$tablet) {
@@ -82,6 +125,20 @@ li {
   }
 
   .tracks {
-    grid-column: 7 / -1;
+    grid-column: 6 / -1;
+  }
+
+  app-disc {
+    margin-left: 0;
+  }
+}
+
+@include m.from(m.$desktop) {
+  .intro {
+    grid-column: 1 / span 4;
+  }
+
+  .tracks {
+    grid-column: 5 / -1;
   }
 }

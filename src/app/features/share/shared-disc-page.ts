@@ -2,22 +2,26 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, u
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NotificationService } from '../../core/services/notification.service';
-import { roman } from '../../core/utils/format';
+import { counted, roman, shortClock } from '../../core/utils/format';
+import { Pill } from '../../shared/components/pill';
+import { ThemeToggle } from '../../shared/components/theme-toggle';
 import { PreviewButton } from '../discover/components/preview-button';
 import { CatalogSong, MUSIC_CATALOG } from '../discover/models/catalog';
 import { CollectionService } from '../discover/services/collection.service';
 import { PreviewPlayerService } from '../discover/services/preview-player.service';
 import { MusicLibraryService } from '../library/services/music-library.service';
+import { NotFoundPage } from '../not-found/not-found-page';
 import { Disc } from '../player/components/disc';
 import { AudioPlayerService } from '../player/services/audio-player.service';
 import { PlaybackService } from '../player/services/playback.service';
+import { copyLink } from './copy-link';
 import { SharedEntry, decodeDisc } from './share-code';
 
 /** What the person who receives a link sees. */
 @Component({
   selector: 'app-shared-disc-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Disc, PreviewButton, RouterLink],
+  imports: [Disc, NotFoundPage, Pill, PreviewButton, RouterLink, ThemeToggle],
   templateUrl: './shared-disc-page.html',
   styleUrl: './shared-disc-page.scss',
 })
@@ -46,6 +50,15 @@ export class SharedDiscPage {
   );
   protected readonly cover = computed(() => this.rows()[this.disc()?.cover ?? 0]?.song?.artworkUrl ?? '');
 
+  protected readonly copied = signal('');
+  /** The total is only given once every length is known. */
+  protected readonly summary = computed(() => {
+    const rows = this.rows();
+    const count = counted(rows.length, 'track');
+    const total = rows.reduce((sum, r) => sum + (r.song?.duration ?? NaN), 0);
+    return total ? `${count} · ${shortClock(total)}` : count;
+  });
+
   constructor() {
     void this.library.init();
     effect(() => {
@@ -65,6 +78,10 @@ export class SharedDiscPage {
       this.failed.set(true);
     }
     this.loading.set(false);
+  }
+
+  protected async copy(): Promise<void> {
+    this.copied.set(await copyLink(location.href));
   }
 
   protected playing(entry: SharedEntry): boolean {
@@ -87,7 +104,7 @@ export class SharedDiscPage {
     let demos = 0;
     for (const { entry } of this.rows()) {
       const track = entry.kind === 'demo' ? this.library.find(entry.id) : undefined;
-      if (track && !this.collection.has(`lib:${track.id}`)) {
+      if (track && !this.collection.hasTrack(track.id)) {
         this.collection.addTrack(track);
         demos++;
       }

@@ -1,4 +1,6 @@
-<app-section-heading number="04" title="Library" />
+<app-section-heading number="04" title="Library">
+  <p class="label">{{ playback.queue().length }} in queue · {{ collection.items().length }} on your disc</p>
+</app-section-heading>
 <table>
   <thead>
     <tr class="label">
@@ -19,50 +21,55 @@
         <td class="title">
           <button type="button" class="link" (click)="playback.playTrack(track.id)">{{ track.title }}</button>
         </td>
-        <td class="source">{{ track.source }}</td>
+        <td class="source">
+          {{ track.source }}
+          @if (track.origin !== 'sample') {
+            <button
+              type="button"
+              class="link quiet"
+              [attr.aria-label]="'Delete ' + track.title + ' from library'"
+              (click)="library.remove(track.id); collection.removeTrack(track.id)"
+            >
+              Delete
+            </button>
+          }
+        </td>
         <td class="length">{{ shortClock(track.duration) }}</td>
         <td class="stations">{{ stations }}</td>
         <td class="per">{{ perStation(track.duration) }}</td>
         <td class="queue">
-          @if (playback.isQueued(track.id)) {
-            <button
-              type="button"
-              class="link"
-              [attr.aria-label]="'Remove ' + track.title + ' from queue'"
-              (click)="playback.dequeue(track.id)"
-            >
-              Remove
-            </button>
-          } @else {
+          @let position = playback.queuePosition(track.id);
+          @if (position === -1) {
             <button
               type="button"
               class="link strong"
               [attr.aria-label]="'Add ' + track.title + ' to queue'"
               (click)="playback.enqueue(track.id)"
             >
-              Add
+              + <span class="wide">Add to queue</span><span class="narrow">Queue</span>
             </button>
-          }
-          @if (track.origin !== 'sample') {
+          } @else {
+            <span><span class="wide">In queue, </span>{{ position ? 'then' : 'next' }}</span>
             <button
               type="button"
-              class="link"
-              [attr.aria-label]="'Delete ' + track.title + ' from library'"
-              (click)="library.remove(track.id); collection.remove(trackKey(track.id))"
+              class="link quiet"
+              [attr.aria-label]="'Remove ' + track.title + ' from queue'"
+              (click)="playback.dequeue(track.id)"
             >
-              Delete
+              Remove
             </button>
           }
         </td>
         <td class="disc">
-          @if (collection.has(trackKey(track.id))) {
+          @if (collection.hasTrack(track.id)) {
+            <span>On disc</span>
             <button
               type="button"
-              class="link"
+              class="link quiet"
               [attr.aria-label]="'Take ' + track.title + ' off your disc'"
-              (click)="collection.remove(trackKey(track.id))"
+              (click)="collection.removeTrack(track.id)"
             >
-              On disc ✓
+              Remove
             </button>
           } @else {
             <button
@@ -71,7 +78,7 @@
               [attr.aria-label]="'Add ' + track.title + ' to your disc'"
               (click)="collection.addTrack(track)"
             >
-              To disc
+              + To disc
             </button>
           }
         </td>

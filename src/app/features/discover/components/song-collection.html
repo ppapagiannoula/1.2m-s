@@ -1,15 +1,13 @@
 <header>
   <h3 class="label">Your disc</h3>
   @if (collection.items().length; as count) {
-    <p class="label">
-      {{ count }} {{ count === 1 ? 'track' : 'tracks' }}, {{ shortClock(collection.totalDuration()) }}
-    </p>
+    <p class="label">{{ counted(count, 'song') }}, {{ shortClock(collection.totalDuration()) }}</p>
   }
 </header>
 <p class="visually-hidden" role="status">{{ announcement() }}</p>
 
 @if (collection.items().length) {
-  <ol class="rows">
+  <ol>
     @for (item of collection.items(); track item.key; let i = $index, first = $first, last = $last) {
       <li
         [attr.draggable]="matching() === item.key ? null : 'true'"
@@ -21,34 +19,19 @@
         animate.leave="leaving"
       >
         <span class="number">{{ roman(i + 1) }}</span>
-        @if (item.kind === 'apple') {
-          <app-preview-button [song]="item.song" />
-        } @else {
-          <button
-            type="button"
-            class="play"
-            [attr.aria-label]="'Play ' + item.title + ' on the disc'"
-            (click)="playback.playTrack(item.trackId)"
-          >
-            <span aria-hidden="true"></span>
-          </button>
+        <button
+          type="button"
+          class="link title"
+          [class.strong]="active(item)"
+          [attr.aria-label]="(item.kind === 'apple' ? 'Preview ' : 'Play ') + itemTitle(item)"
+          [attr.title]="itemArtist(item)"
+          (click)="play(item)"
+        >
+          {{ itemTitle(item) }}
+        </button>
+        @if (item.kind === 'library' && isFile(item.trackId)) {
+          <app-match-song class="match" [item]="item" (openChange)="matching.set($event ? item.key : null)" />
         }
-        <div class="text">
-          <p class="strong">{{ itemTitle(item) }}</p>
-          <p>{{ itemArtist(item) }}</p>
-          @if (item.kind === 'library') {
-            <p class="quiet">From your library</p>
-          } @else if (item.song.storeUrl) {
-            <a
-              class="link quiet"
-              target="_blank"
-              rel="noopener noreferrer"
-              [href]="item.song.storeUrl"
-              [attr.aria-label]="'Open ' + item.song.title + ' in Apple Music (new tab)'"
-              >Apple Music ↗</a
-            >
-          }
-        </div>
         <div class="controls">
           <button
             type="button"
@@ -68,18 +51,14 @@
           </button>
           <button type="button" [attr.aria-label]="'Remove ' + itemTitle(item)" (click)="remove(item)">×</button>
         </div>
-        @if (item.kind === 'library' && isFile(item.trackId)) {
-          <app-match-song class="match" [item]="item" (openChange)="matching.set($event ? item.key : null)" />
-        }
+        <span class="time">{{ shortClock(itemDuration(item)) }}</span>
       </li>
     }
   </ol>
-} @else {
-  <p class="message">
-    Nothing on your disc yet. Add songs from the search, or press “To disc” on a track in your
-    <a class="link strong" href="#library">library</a>.
-  </p>
 }
+<p class="hint quiet">
+  Add songs from the search, or press “To disc” on a track in your <a class="link" href="#library">library</a>.
+</p>
 
 @if (collection.items().length) {
   <app-share-disc />

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 
 const STEPS = 12;
 
-/** Twelve beads. Pressing the only lit bead again silences. */
+/** Twelve beads in a row. Click or drag along them, or use the arrow keys. */
 @Component({
   selector: 'app-volume',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,11 +19,11 @@ const STEPS = 12;
         [attr.aria-valuenow]="percent()"
         [attr.aria-valuetext]="percent() + ' percent'"
         (keydown)="onKey($event)"
+        (pointerdown)="onPointer($event)"
+        (pointermove)="onPointer($event)"
       >
         @for (step of steps; track step) {
-          <span class="step" (click)="change.emit(step === 1 && level() === 1 ? 0 : step / steps.length)">
-            <span class="bead" [class.on]="step <= level()"></span>
-          </span>
+          <span [class.on]="step <= level()"></span>
         }
       </div>
       <output>{{ percent() }}</output>
@@ -41,31 +41,24 @@ const STEPS = 12;
       align-items: center;
       gap: 10px;
       margin-top: 3px;
-      white-space: nowrap;
     }
 
     .beads {
       @include m.focus-ring;
+      @include m.hit-area(10px, 0px);
       display: flex;
-    }
-
-    .step {
-      padding: 2px 2.5px;
+      gap: 5px;
       cursor: pointer;
-
-      &:first-child {
-        padding-left: 0;
-      }
+      touch-action: none;
     }
 
-    .bead {
+    span {
       @include m.bead;
-      @include m.bead-empty;
+      border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
 
       &.on {
-        @include m.bead-filled;
         border: 0;
-        opacity: 1;
+        background: var(--ink);
       }
     }
 
@@ -82,6 +75,19 @@ export class Volume {
   protected readonly steps = Array.from({ length: STEPS }, (_, i) => i + 1);
   protected readonly level = computed(() => Math.round(this.value() * STEPS));
   protected readonly percent = computed(() => Math.round(this.value() * 100));
+
+  /** Picks the bead under the pointer, on press and while dragging. */
+  protected onPointer(event: PointerEvent): void {
+    const pressed = event.type === 'pointerdown';
+    if (!pressed && !(event.buttons & 1)) return;
+    const beads = event.currentTarget as HTMLElement;
+    if (pressed) beads.setPointerCapture?.(event.pointerId);
+    const box = beads.getBoundingClientRect();
+    const step = Math.max(1, Math.min(STEPS, Math.ceil(((event.clientX - box.left) / box.width) * STEPS)));
+    // Pressing the only lit bead again silences.
+    const next = pressed && step === 1 && this.level() === 1 ? 0 : step;
+    if (next !== this.level()) this.change.emit(next / STEPS);
+  }
 
   protected onKey(event: KeyboardEvent): void {
     const target: Record<string, number> = {

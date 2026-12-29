@@ -9,5 +9,8 @@ export const routes: Routes = [
     path: 'disc',
     loadComponent: () => import('./features/share/shared-disc-page').then((m) => m.SharedDiscPage),
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: '**',
+    loadComponent: () => import('./features/not-found/not-found-page').then((m) => m.NotFoundPage),
+  },
 ];

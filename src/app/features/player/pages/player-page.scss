@@ -27,29 +27,19 @@ header {
 
   nav {
     display: flex;
-    gap: var(--gutter);
+    gap: 16px;
     margin-left: auto;
   }
 }
 
 .mark {
-  width: 12px;
-  height: 12px;
-  // The Figma "Mark": a 12px disc with a 3.2px hole, drawn so it follows the theme.
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--paper) 1.4px, var(--ink) 1.8px);
+  @include m.mark;
 }
 
-button.mark {
-  appearance: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 1px dashed var(--ink);
-    outline-offset: 4px;
-  }
+.grid-spec {
+  position: absolute;
+  top: calc(var(--margin) + 20px);
+  left: 0;
 }
 
 .disc {
@@ -66,7 +56,7 @@ button.mark {
 .toggles {
   grid-row: 4;
   display: flex;
-  gap: 20px;
+  gap: 16px;
   margin-top: 12px;
 }
 .now {
@@ -113,10 +103,6 @@ button.mark {
   margin-top: 40px;
 }
 
-footer .grid-toggle {
-  margin-top: 0;
-}
-
 .error {
   color: var(--accent);
 }
@@ -127,16 +113,29 @@ footer .grid-toggle {
   background: var(--paper);
 }
 .block {
+  // --gap is the space above the section in the 1920 design. Smaller screens scale it down.
+  --gap: 208;
   display: block;
-  margin-top: 93px;
+  margin-top: clamp(93px, calc(var(--gap) / 1920 * 100vw), calc(var(--gap) * 1px));
   scroll-margin-top: var(--margin);
+}
+#equalizer {
+  --gap: 254;
+}
+app-stations-section.block {
+  --gap: 292;
+}
+#library {
+  --gap: 255;
+}
+#discover {
+  --gap: 203;
 }
 
 footer {
   @include m.page-grid;
-  margin-top: 48px;
-  padding-block: 15px var(--margin);
-  border-top: 1px solid var(--rule);
+  margin-top: 54px;
+  padding-block: 0 var(--margin);
   row-gap: var(--unit);
 
   > * {
@@ -161,7 +160,6 @@ footer {
   }
   .list,
   .add,
-  .grid-toggle,
   .explore,
   .note {
     margin-top: 0;
@@ -169,19 +167,21 @@ footer {
 
   .disc {
     grid-row: 2;
-    width: 354px;
+    width: 283px;
     margin-top: 16px;
   }
-  .transport {
-    grid-row: 3;
-    grid-column: 1 / span 5;
-    justify-self: end;
-    margin-top: 36px;
-  }
+  .transport,
   .toggles {
     grid-row: 3;
+    align-self: center;
+    margin-top: 34px;
+  }
+  .transport {
+    grid-column: 1 / span 5;
+    justify-self: end;
+  }
+  .toggles {
     grid-column: 7 / -1;
-    margin-top: 36px;
   }
 
   .now {
@@ -219,28 +219,38 @@ footer {
     align-self: end;
     margin-bottom: 48px;
   }
-  .grid-toggle {
-    grid-row: 8;
-    grid-column: 10 / span 3;
-    align-self: end;
-    justify-self: start;
-  }
   .explore {
-    grid-row: 7;
-    grid-column: 7 / -1;
-    justify-self: end;
-    align-self: end;
-    margin-bottom: 40px;
-  }
-  .note {
     grid-row: 8;
     grid-column: 11 / -1;
     justify-self: end;
     align-self: end;
+    white-space: nowrap;
+  }
+  .note {
+    display: none; // No room beside the pill. The About text says the same.
+  }
+
+  // The Grid button stays in reach while the page scrolls.
+  .grid-dock {
+    @include m.page-grid;
+    position: fixed;
+    inset: auto 0 16px;
+    z-index: calc(var(--layer-grid) + 1);
+    pointer-events: none;
+
+    app-pill {
+      display: block;
+      grid-column: 9;
+      width: var(--pill-width);
+      border-radius: var(--radius-pill);
+      background: var(--paper);
+      pointer-events: auto;
+    }
   }
 
   footer {
-    padding-bottom: var(--margin);
+    margin-top: 60px;
+    padding-bottom: 27px;
 
     > * {
       order: 0;
@@ -254,10 +264,6 @@ footer {
       grid-column: 7 / span 3;
       justify-self: start;
     }
-    .grid-toggle {
-      grid-column: 10;
-      margin: 0;
-    }
     .note {
       grid-column: 11 / -1;
       justify-self: end;
@@ -270,11 +276,11 @@ footer {
     grid-template-rows: auto auto auto auto minmax(24px, 1fr) auto;
   }
 
-  // The ring sits in two columns: the drawing around it is 354px wide where two columns are 297px.
   .disc {
-    grid-column: 5 / span 2;
-    justify-self: center;
-    width: 119.3%;
+    grid-column: 5 / span 3;
+    justify-self: start;
+    // The lettering hangs left of the drawing, so it is the text that meets the column.
+    margin-left: 6.67px;
   }
   .transport {
     grid-column: 5 / span 2;
@@ -285,7 +291,6 @@ footer {
   }
 
   .now {
-    grid-row: 4;
     grid-column: 1 / span 2;
   }
   .time {
@@ -293,38 +298,41 @@ footer {
   }
   .about {
     grid-row: 4;
-    grid-column: 8 / span 3;
-    margin-top: clamp(32px, 13svh, 140px);
+    grid-column: 8 / span 2;
   }
   .volume {
     grid-column: 11 / -1;
+  }
+  .now,
+  .time,
+  .about,
+  .volume {
+    margin-top: clamp(32px, 19.3svh, 208px);
   }
 
   .list {
     grid-row: 6;
     grid-column: 1 / span 2;
-    // Top-aligned, so the two headings stay level however short the library is.
-    align-self: start;
   }
   .add {
     grid-row: 6;
-    grid-column: 4;
-    align-self: start;
-    margin-bottom: 60px;
+    grid-column: 4 / span 2;
+    margin-bottom: 0;
   }
   .explore {
     grid-row: 6;
-    grid-column: 6 / span 2;
+    grid-column: 7 / span 2;
     justify-self: start;
     margin-bottom: 0;
   }
-  .grid-toggle {
-    grid-row: 6;
+  .grid-dock app-pill {
     grid-column: 10;
-    white-space: nowrap;
   }
   .note {
+    display: block;
     grid-row: 6;
     grid-column: 11 / -1;
+    justify-self: end;
+    align-self: end;
   }
 }

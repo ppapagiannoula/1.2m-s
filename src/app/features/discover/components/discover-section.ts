@@ -9,7 +9,7 @@ import { SongCollection } from './song-collection';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SectionHeading, CatalogSearch, SongCollection],
   template: `
-    <app-section-heading number="05" title="Your disc" />
+    <app-section-heading number="05" title="Your disc" [solid]="true" />
     <div class="layout">
       <app-catalog-search />
       <app-song-collection id="collection" />
@@ -36,23 +36,17 @@ import { SongCollection } from './song-collection';
 
     @include m.from(m.$tablet) {
       app-catalog-search {
-        grid-column: 1 / span 7;
+        grid-column: 1 / span 6;
       }
 
       app-song-collection {
-        grid-column: 8 / -1;
-        position: sticky;
-        top: var(--margin);
-        max-height: calc(100svh - 2 * var(--margin));
-        overflow-y: auto;
-        scrollbar-width: thin;
-        padding-bottom: 96px; // Room for the preview bar.
+        grid-column: 7 / -1;
       }
     }
 
     @include m.from(m.$desktop) {
       app-song-collection {
-        grid-column: 9 / -1;
+        grid-column: 8 / -1;
       }
     }
   `,

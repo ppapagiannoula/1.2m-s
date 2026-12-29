@@ -1,3 +1,5 @@
+@use 'mixins' as m;
+
 :host {
   display: block;
 }
@@ -9,12 +11,10 @@ svg {
   fill: var(--ink);
 }
 
+// Lettering is set in screen pixels: --u converts them to SVG units.
 text {
-  font-size: 11px;
-}
-
-.radius {
-  fill: var(--accent);
+  --text: 8.5px;
+  font-size: calc(var(--u) * var(--text));
 }
 
 .readout {
@@ -22,19 +22,23 @@ text {
 }
 
 .caption {
-  font-size: 9px;
+  --text: 6.7px;
   font-weight: var(--font-medium);
   letter-spacing: var(--tracking-label);
 }
 
 .micro {
-  font-size: 8px;
+  font-size: 10px;
   letter-spacing: 0.08em;
   fill: var(--paper);
 }
 
 .ink {
   fill: var(--ink);
+}
+
+.now {
+  fill: var(--accent);
 }
 
 .paper {
@@ -46,6 +50,7 @@ text {
 .empty {
   fill: none;
   stroke: var(--ink);
+  vector-effect: non-scaling-stroke;
 }
 
 .dashed {
@@ -66,6 +71,16 @@ text {
 
   &.dim {
     opacity: 0.3;
+  }
+}
+
+.drawn {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.75;
+
+  circle {
+    vector-effect: non-scaling-stroke;
   }
 }
 
@@ -145,6 +160,13 @@ text {
   stroke: var(--ink);
 }
 
+.tip {
+  // Same size on screen whatever the disc's size.
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scale(calc(var(--u) * 0.9));
+}
+
 .tip text {
   font-size: 10px;
   font-weight: var(--font-medium);
@@ -156,5 +178,34 @@ text {
   .hover-ring,
   .tip {
     opacity: 1;
+  }
+}
+
+:host(.outline) {
+  text {
+    --text: 7.2px;
+  }
+
+  .caption {
+    --text: 5.9px;
+  }
+
+  .tip text {
+    font-size: 10px;
+  }
+
+  .head {
+    stroke: var(--ink);
+    stroke-width: 0.8;
+    fill: var(--ink);
+  }
+
+  // Too small to letter, and the card's own caption gives the time.
+  @include m.until(m.$tablet) {
+    .caption,
+    .body,
+    .readout {
+      display: none;
+    }
   }
 }

@@ -22,6 +22,20 @@ export function spokenTime(seconds: number): string {
   return `${Math.floor(s / 60)} min ${s % 60} s`;
 }
 
+/** 1, "track" -> "1 track"; 3, "track" -> "3 tracks" */
+export function counted(n: number, noun: string): string {
+  return `${n} ${noun}${n === 1 ? '' : 's'}`;
+}
+
+/** 14889779 -> "14.2 MB" */
+export function fileSize(bytes: number): string {
+  if (bytes <= 0) return '0 MB';
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  const power = Math.max(1, Math.min(units.length, Math.floor(Math.log(bytes) / Math.log(1024))));
+  const value = bytes / 1024 ** power;
+  return `${value < 100 ? Number(value.toFixed(1)) : Math.round(value)} ${units[power - 1]}`;
+}
+
 export function perStation(duration: number): string {
   return `${(Math.max(duration, 0) / STATION_COUNT).toFixed(1)} s`;
 }

@@ -25,6 +25,7 @@ import { EqChange, EqPlot } from './eq-plot';
     <app-eq-plot
       [settings]="equalizer.settings()"
       [editable]="true"
+      [preamp]="true"
       [curve]="appearance.grid()"
       (change)="edit($event)"
     />
@@ -60,7 +61,11 @@ import { EqChange, EqPlot } from './eq-plot';
 export class EqCompact {
   protected readonly equalizer = inject(EqualizerService);
   protected readonly appearance = inject(AppearanceService);
-  protected readonly presets = computed(() => [...this.equalizer.presets, { id: CUSTOM_ID, name: 'Custom' }]);
+  protected readonly presets = computed(() => [
+    ...this.equalizer.presets,
+    ...this.equalizer.savedPresets(),
+    { id: CUSTOM_ID, name: 'Custom' },
+  ]);
 
   protected edit({ band, db }: EqChange): void {
     if (band === null) this.equalizer.setPreamp(db);

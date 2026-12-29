@@ -2,25 +2,39 @@
   @if (state() === 'empty') {
     <circle class="dashed" cx="226.665" cy="210" r="132" />
     <circle class="line" cx="226.665" cy="210" r="8.5" />
-    <text class="body" x="226.665" y="243" text-anchor="middle">No disc</text>
-    <text class="body" x="226.665" y="257" text-anchor="middle">Open the lid, or pick a disc from the library</text>
+    <text class="body" x="226.665" y="246" text-anchor="middle">{{ emptyNote()[0] }}</text>
+    <text class="body" x="226.665" y="260" text-anchor="middle">{{ emptyNote()[1] }}</text>
   } @else {
-    <g class="platter" [class.dim]="state() === 'loading'">
-      <circle class="ink" cx="226.665" cy="210" r="132" />
-      <g class="grooves">
-        <circle cx="226.665" cy="210" r="128.5" opacity="0.35" />
-        @for (r of [61.5, 77.5, 93.5, 109.5]; track r) {
-          <circle cx="226.665" cy="210" [attr.r]="r" opacity="0.16" />
+    @if (outline()) {
+      <g class="platter drawn" [class.dim]="state() === 'loading'">
+        <circle cx="226.665" cy="210" r="131.6" stroke-width="1" />
+        <circle cx="226.665" cy="210" r="128.4" opacity="0.35" />
+        @for (r of [77.5, 93.5, 109.5]; track r) {
+          <circle cx="226.665" cy="210" [attr.r]="r" opacity="0.22" />
         }
-        <circle cx="226.665" cy="210" r="52" stroke-width="21" opacity="0.38" />
-        <circle cx="226.665" cy="210" r="24" stroke-width="28" opacity="0.12" />
-        <circle cx="226.665" cy="210" r="33.5" opacity="0.55" />
+        <circle cx="226.665" cy="210" r="62" opacity="0.5" />
+        <circle cx="226.665" cy="210" r="37.5" opacity="0.3" />
+        <circle cx="226.665" cy="210" r="33.5" opacity="0.6" />
+        <circle cx="226.665" cy="210" r="23.5" opacity="0.4" />
       </g>
-      <circle class="paper" cx="226.665" cy="210" r="24" />
-      <circle class="line" cx="226.665" cy="210" r="23.5" opacity="0.4" />
-      <text class="micro" x="226.665" y="141" text-anchor="middle">COMPACT DISC</text>
-      <text class="micro" x="226.665" y="273" text-anchor="middle">Digital audio</text>
-    </g>
+    } @else {
+      <g class="platter" [class.dim]="state() === 'loading'">
+        <circle class="ink" cx="226.665" cy="210" r="132" />
+        <g class="grooves">
+          <circle cx="226.665" cy="210" r="128.5" opacity="0.35" />
+          @for (r of [61.5, 77.5, 93.5, 109.5]; track r) {
+            <circle cx="226.665" cy="210" [attr.r]="r" opacity="0.16" />
+          }
+          <circle cx="226.665" cy="210" r="52" stroke-width="21" opacity="0.38" />
+          <circle cx="226.665" cy="210" r="24" stroke-width="28" opacity="0.12" />
+          <circle cx="226.665" cy="210" r="33.5" opacity="0.55" />
+        </g>
+        <circle class="paper" cx="226.665" cy="210" r="24" />
+        <circle class="line" cx="226.665" cy="210" r="23.5" opacity="0.4" />
+        <text class="micro" x="226.665" y="145" text-anchor="middle">COMPACT DISC</text>
+        <text class="micro" x="226.665" y="277" text-anchor="middle">Digital audio</text>
+      </g>
+    }
     @if (state() === 'ready') {
       <g class="head">
         <line [attr.x1]="head().from.x" [attr.y1]="head().from.y" [attr.x2]="head().to.x" [attr.y2]="head().to.y" />
@@ -31,7 +45,7 @@
 
   @if (state() !== 'empty') {
     <ellipse class="lid" [class.open]="state() === 'lidOpen'" cx="226.665" cy="210" rx="177.5" ry="177.5" />
-    <rect class="latch" [class.open]="state() === 'lidOpen'" x="186.665" y="30" width="80" height="4" />
+    <rect class="latch" [class.open]="state() === 'lidOpen'" x="186.665" y="18" width="80" height="4" />
     @if (interactive()) {
       <circle
         class="hit lid-hit"
@@ -48,13 +62,6 @@
     }
   }
 
-  @if (construction()) {
-    <image href="icons/disc-construction.svg" x="-22.78" y="0" width="477" height="420" />
-    @for (r of radii(); track r.x) {
-      <text class="radius" [attr.x]="r.x" y="224">{{ r.text }}</text>
-    }
-  }
-
   <g
     class="ring"
     [attr.role]="interactive() ? 'slider' : null"
@@ -62,14 +69,20 @@
     [attr.aria-label]="interactive() ? 'Playback position' : null"
     [attr.aria-valuemin]="interactive() ? 0 : null"
     [attr.aria-valuemax]="interactive() ? stations.length : null"
-    [attr.aria-valuenow]="interactive() ? filled() : null"
+    [attr.aria-valuenow]="interactive() ? (state() === 'ready' ? filled() : 0) : null"
     [attr.aria-valuetext]="interactive() ? valueText() : null"
     (keydown)="onRingKey($event)"
   >
     @for (s of stations; track s.number) {
       <g class="station" [class.clickable]="interactive() && state() === 'ready'" (click)="select(s.number)">
         @if (s.number <= filled()) {
-          <circle class="ink bead" [attr.cx]="s.x" [attr.cy]="s.y" r="7" />
+          <circle
+            class="ink bead"
+            [class.now]="s.number === filled() && state() === 'ready' && !outline()"
+            [attr.cx]="s.x"
+            [attr.cy]="s.y"
+            r="7"
+          />
         } @else {
           <circle class="empty bead" [attr.cx]="s.x" [attr.cy]="s.y" r="6.5" />
         }
@@ -85,10 +98,15 @@
     }
   </g>
 
+  @if (note(); as text) {
+    <text class="body" x="226.665" y="372" text-anchor="middle">{{ text }}</text>
+  }
   @if (readout(); as r) {
     <text class="readout" [attr.x]="r.x" [attr.y]="r.y" [attr.text-anchor]="r.anchor">{{ r.text }}</text>
   }
 
-  <text class="caption" x="0" y="9">DISC {{ number() }}</text>
-  <text class="body start" x="0" y="21">Side A, 120 mm</text>
+  <text class="caption" [attr.x]="outline() ? 19 : -10.6" [attr.y]="outline() ? 11 : 6">DISC {{ number() }}</text>
+  <text class="body" [attr.x]="outline() ? 19 : -10.6" [attr.y]="outline() ? 11 + unit() * 7.8 : 6 + unit() * 11.2">
+    Side A, 120 mm
+  </text>
 </svg>

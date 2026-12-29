@@ -52,7 +52,8 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
       gap: 20px;
 
       @include m.from(m.$tablet) {
-        gap: 14.33px;
+        --size: 20px;
+        gap: 19.67px;
       }
     }
 
@@ -60,8 +61,8 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
       @include m.button-reset;
       @include m.focus-ring(6px);
       @include m.hit-area(7px);
-      width: var(--control-size);
-      height: var(--control-size);
+      width: var(--size, var(--control-size));
+      height: var(--size, var(--control-size));
       border-radius: 50%;
 
       &:disabled {

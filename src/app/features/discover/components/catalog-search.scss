@@ -8,22 +8,9 @@
 @include r.rows;
 
 input[type='search'] {
-  display: block;
-  width: 100%;
-  margin-top: var(--unit);
-  padding: 8px 0;
-  border: 0;
-  border-bottom: 1px solid var(--ink);
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: max(var(--text-body), 1rem); // Below 16px, iOS zooms on focus.
-
-  &:focus-visible {
-    outline: 1px dashed var(--ink);
-    outline-offset: 3px;
-  }
+  @include m.text-field;
+  margin-top: 6px;
+  padding-block: 6px;
 }
 
 .kinds,
@@ -32,8 +19,8 @@ input[type='search'] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--gutter);
-  margin-top: 24px;
+  gap: var(--unit);
+  margin-top: 18px;
 }
 
 // Stays reachable while picking from a long result list.
@@ -41,9 +28,18 @@ input[type='search'] {
   position: sticky;
   top: 0;
   z-index: 1;
+  gap: var(--gutter);
+  margin-top: 6px;
   padding-block: var(--unit);
-  margin-top: var(--unit);
   background: var(--paper);
+
+  .label {
+    margin-right: auto;
+  }
+
+  + .rows {
+    margin-top: 0;
+  }
 }
 
 .message {
@@ -56,38 +52,42 @@ input[type='search'] {
 
 input[type='checkbox'] {
   appearance: none;
-  @include m.bead(11px);
+  @include m.bead(10px);
   @include m.focus-ring;
   @include m.hit-area(8px, 5px);
   flex: none;
-  margin: 0;
+  margin: 0 14px 0 0;
   border: 1px solid var(--ink);
   cursor: pointer;
 
   &:checked {
-    @include m.bead-filled;
+    background: var(--ink);
   }
 
   &:disabled {
     cursor: default;
-    opacity: 0.25;
   }
 }
 
+// Column widths are shares of the row, taken from the 930px row in the design.
 .duration {
   flex: none;
+  width: 17%;
 
   @include m.until(m.$tablet) {
-    display: none;
+    width: auto;
+    margin-right: 12px;
   }
 }
 
-.actions {
-  display: flex;
+.add {
   flex: none;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
+  width: 8.2%;
+  min-width: 40px;
+}
+
+.store {
+  flex: none;
 }
 
 .pick {
@@ -96,7 +96,6 @@ input[type='checkbox'] {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 12px;
   min-width: 0;
 
   &:hover .strong {
@@ -107,8 +106,8 @@ input[type='checkbox'] {
 img,
 .initial {
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
   background: var(--tint);
 }
 
@@ -120,12 +119,13 @@ img,
 }
 
 .skeleton span {
-  height: 48px;
+  height: 36px;
   background: var(--tint);
   animation: fade 800ms ease-in-out infinite alternate;
 
   &:first-child {
-    width: 48px;
+    width: 36px;
+    margin-right: 12px;
   }
 
   &:last-child {
@@ -140,5 +140,5 @@ img,
 }
 
 .credit {
-  margin-top: 24px;
+  margin-top: 11px;
 }

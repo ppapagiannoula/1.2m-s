@@ -1,0 +1,77 @@
+@use 'mixins' as m;
+
+main {
+  @include m.page-grid;
+  grid-template-rows: repeat(3, auto) 1fr;
+  row-gap: 0;
+  min-height: 100svh;
+  padding-block: var(--margin);
+
+  > * {
+    grid-column: 1 / -1;
+  }
+}
+
+header,
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+header {
+  height: var(--unit);
+}
+
+app-disc {
+  width: min(283px, 100%);
+  margin: 16px auto 0;
+}
+
+.what,
+.next {
+  margin-top: 36px;
+}
+
+.next p {
+  opacity: 0.6;
+}
+
+.foot {
+  align-self: end;
+  justify-self: end;
+  margin-top: 36px;
+}
+
+@include m.from(m.$tablet) {
+  .what,
+  .next {
+    grid-row: 3;
+    // As far down as the figures on the player's first screen.
+    margin-top: clamp(36px, 24.6svh, 266px);
+  }
+
+  main > .what {
+    grid-column: 1 / span 5;
+  }
+
+  main > .next {
+    grid-column: 6 / -1;
+  }
+}
+
+@include m.from(m.$desktop) {
+  main > app-disc {
+    grid-column: 5 / span 3;
+    margin-left: 6.67px;
+  }
+
+  main > .what {
+    grid-column: 1 / span 2;
+  }
+
+  main > .next {
+    grid-column: 3 / span 3;
+  }
+}

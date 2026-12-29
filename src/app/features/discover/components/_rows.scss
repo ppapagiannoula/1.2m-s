@@ -1,16 +1,16 @@
 @use 'mixins' as m;
 
-// Ruled rows shared by the search results and the collection.
+// Artwork rows shared by the search results and the shared disc page.
 @mixin rows {
   .rows {
     margin-top: var(--unit);
+    border-bottom: 1px solid var(--tint);
 
     > li {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding-block: var(--unit);
-      border-bottom: 1px solid var(--rule);
+      min-height: 48px;
+      border-top: 1px solid var(--tint);
       animation: row-in var(--motion-lid) both;
     }
   }
@@ -19,6 +19,7 @@
     display: block;
     flex: 1;
     min-width: 0;
+    margin-inline: 12px;
 
     > * {
       display: block;
@@ -26,10 +27,6 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-  }
-
-  .quiet {
-    opacity: 0.65;
   }
 
   @keyframes row-in {

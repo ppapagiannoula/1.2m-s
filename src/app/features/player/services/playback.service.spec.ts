@@ -32,19 +32,36 @@ describe('PlaybackService', () => {
 
   const current = () => player.track()?.id;
 
-  it('puts the first track on the disc and queues everything', () => {
+  it('puts the first track on the disc with an empty queue', () => {
     expect(current()).toBe('a');
-    expect(playback.queue()).toEqual(['a', 'b', 'c']);
+    expect(playback.queue()).toEqual([]);
   });
 
-  it('skips tracks removed from the queue', () => {
-    playback.dequeue('b');
+  it('plays queued tracks first, then carries on in library order', () => {
+    playback.enqueue('c');
+    playback.enqueue('a');
+    playback.dequeue('a');
+    expect(playback.queuePosition('c')).toBe(0);
+
     playback.next();
     expect(current()).toBe('c');
+    expect(playback.queue()).toEqual([]);
 
-    playback.enqueue('b');
-    playback.previous();
+    audio.emit('ended');
     expect(current()).toBe('b');
+  });
+
+  it('goes back from a queued track to the one it interrupted', () => {
+    playback.enqueue('c');
+    playback.next();
+    playback.previous();
+    expect(current()).toBe('a');
+  });
+
+  it('takes a queued track off the queue when it is played directly', () => {
+    playback.enqueue('b');
+    playback.playTrack('b');
+    expect(playback.queue()).toEqual([]);
   });
 
   it('advances when a track ends', () => {
@@ -62,7 +79,7 @@ describe('PlaybackService', () => {
     expect(audio.paused).toBe(true);
   });
 
-  it('visits every queued track once while shuffling', () => {
+  it('visits every track once while shuffling', () => {
     playback.toggleShuffle();
     const seen = [current()];
     playback.next();

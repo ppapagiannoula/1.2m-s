@@ -1,0 +1,84 @@
+@use 'mixins' as m;
+
+:host {
+  position: relative;
+  display: block;
+  padding-top: 12px;
+}
+
+.choose {
+  @include m.button-reset;
+  @include m.focus-ring;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+
+  // The whole card selects the curve. An editable plot sits above this and takes its own clicks.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:hover .name {
+    text-decoration: underline;
+  }
+}
+
+.caption {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+
+  > span {
+    flex: none;
+  }
+
+  > .name {
+    flex: 0 1 auto;
+    margin-right: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.active {
+  color: var(--accent);
+}
+
+.unit {
+  text-transform: none;
+}
+
+app-eq-plot {
+  margin-top: 8px;
+}
+
+// Not drawn in the design: the preamp's own controls, shown while the card is in use.
+.steps {
+  position: absolute;
+  z-index: 1;
+  top: 24px;
+  right: 0;
+  display: flex;
+  gap: 4px;
+
+  button {
+    @include m.hit-area(4px, 2px);
+    width: 16px;
+    text-align: center;
+  }
+
+  @media (hover: hover) {
+    opacity: 0;
+  }
+
+  + app-eq-plot {
+    position: relative;
+  }
+}
+
+:host(:is(:hover, :focus-within)) .steps {
+  opacity: 1;
+}

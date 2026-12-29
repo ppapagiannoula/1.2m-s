@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { roman, shortClock } from '../../../core/utils/format';
+import { counted, roman, shortClock } from '../../../core/utils/format';
+import { AudioPlayerService } from '../../player/services/audio-player.service';
 import { PlaybackService } from '../../player/services/playback.service';
 import { ShareDisc } from '../../share/share-disc';
-import { MixItem, itemArtist, itemTitle } from '../models/mix';
+import { MixItem, itemArtist, itemDuration, itemTitle } from '../models/mix';
 import { CollectionService } from '../services/collection.service';
 import { PreviewPlayerService } from '../services/preview-player.service';
 import { MusicLibraryService } from '../../library/services/music-library.service';
 import { MatchSong } from './match-song';
-import { PreviewButton } from './preview-button';
 
 const DRAG_TYPE = 'application/x-collection-song';
 
@@ -15,7 +15,7 @@ const DRAG_TYPE = 'application/x-collection-song';
 @Component({
   selector: 'app-song-collection',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatchSong, PreviewButton, ShareDisc],
+  imports: [MatchSong, ShareDisc],
   templateUrl: './song-collection.html',
   styleUrl: './song-collection.scss',
 })
@@ -23,11 +23,14 @@ export class SongCollection {
   protected readonly collection = inject(CollectionService);
   private readonly preview = inject(PreviewPlayerService);
   private readonly library = inject(MusicLibraryService);
+  protected readonly counted = counted;
   protected readonly roman = roman;
   protected readonly shortClock = shortClock;
-  protected readonly playback = inject(PlaybackService);
+  private readonly playback = inject(PlaybackService);
+  private readonly player = inject(AudioPlayerService);
   protected readonly itemTitle = itemTitle;
   protected readonly itemArtist = itemArtist;
+  protected readonly itemDuration = itemDuration;
   protected readonly dragged = signal<string | null>(null);
   protected readonly announcement = signal('');
   protected readonly matching = signal<string | null>(null);
@@ -35,6 +38,20 @@ export class SongCollection {
   /** Only imported files need matching: demo and URL tracks already travel with a link. */
   protected isFile(trackId: string): boolean {
     return this.library.find(trackId)?.origin === 'file';
+  }
+
+  protected active(item: MixItem): boolean {
+    if (item.kind === 'apple') return this.preview.songId() === item.song.id;
+    return this.player.track()?.id === item.trackId;
+  }
+
+  /** Store songs play their preview, library tracks go on the main disc. */
+  protected play(item: MixItem): void {
+    if (item.kind === 'apple') void this.preview.toggle(item.song);
+    else {
+      this.preview.stop();
+      this.playback.playTrack(item.trackId);
+    }
   }
 
   protected move(item: MixItem, to: number): void {

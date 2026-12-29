@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { AppearanceService } from '../../../core/services/appearance.service';
 import { STATION_COUNT, clock } from '../../../core/utils/format';
 import { SectionHeading } from '../../../shared/components/section-heading';
 import { Disc, DiscState } from '../../player/components/disc';
@@ -19,16 +18,6 @@ const PART = 4;
     <ul>
       @for (n of marks; track n) {
         <li [class.current]="current() === n" [attr.aria-current]="current() === n ? 'true' : null">
-          <app-disc
-            [time]="time(n)"
-            [duration]="player.duration()"
-            [discNumber]="playback.trackNumber() || 1"
-            [state]="state(n)"
-            [interactive]="true"
-            [construction]="appearance.grid()"
-            (station)="playback.seekStation($event)"
-            (lid)="toggleLid(n)"
-          />
           <button
             type="button"
             class="link"
@@ -38,12 +27,22 @@ const PART = 4;
           >
             <span class="label">
               @if (current() === n) {
-                <span class="marker" aria-hidden="true"></span>
+                <span class="dot" aria-hidden="true"></span>
               }
               Station {{ n < 10 ? '0' + n : n }}</span
             >
-            <span>{{ clock(time(n - part)) }} – {{ clock(time(n)) }}</span>
+            <span>{{ clock(time(n)) }}</span>
           </button>
+          <app-disc
+            [time]="time(n)"
+            [duration]="player.duration()"
+            [discNumber]="playback.trackNumber() || 1"
+            [state]="state(n)"
+            [interactive]="true"
+            [outline]="true"
+            (station)="playback.seekStation($event)"
+            (lid)="toggleLid(n)"
+          />
         </li>
       }
     </ul>
@@ -61,7 +60,8 @@ const PART = 4;
       margin-top: 24px;
 
       @include m.from(m.$tablet) {
-        margin-top: var(--rule-gap);
+        row-gap: 72px;
+        margin-top: 36px;
       }
     }
 
@@ -71,37 +71,26 @@ const PART = 4;
       @include m.from(m.$tablet) {
         grid-column: span 4;
       }
+    }
 
-      @include m.from(m.$desktop) {
-        grid-column: span 2;
-      }
+    app-disc {
+      margin-top: 12px;
     }
 
     button {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      margin-top: var(--unit);
     }
 
     .current button {
       font-weight: var(--font-medium);
-    }
-
-    .marker {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      margin-right: 5px;
-      border-radius: 50%;
-      background: currentColor;
     }
   `,
 })
 export class StationsSection {
   protected readonly player = inject(AudioPlayerService);
   protected readonly playback = inject(PlaybackService);
-  protected readonly appearance = inject(AppearanceService);
   protected readonly marks = [4, 8, 12, 16, 20, 24];
   protected readonly clock = clock;
   protected readonly part = PART;

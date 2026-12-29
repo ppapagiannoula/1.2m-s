@@ -15,29 +15,30 @@ table {
   border-collapse: collapse;
 }
 
+// Rules run from margin to margin while the cells sit on the page grid.
 tr {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) 40px 52px 56px;
+  grid-template-columns: 16px minmax(0, 1fr) 44px 60px 56px;
   column-gap: 12px;
   align-items: center;
-  min-height: var(--row-height);
+  min-height: 44px;
   margin-inline: var(--margin);
   border-bottom: 1px solid var(--rule);
 
   @include m.from(m.$tablet) {
-    @include m.page-grid;
-    margin-inline: 0;
-    padding-inline: var(--margin);
-    border: 0;
-    background: linear-gradient(var(--rule), var(--rule)) no-repeat var(--margin) 100% / calc(100% - 2 * var(--margin))
-      1px;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    min-height: 36px;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
   }
 }
 
 thead tr {
-  min-height: 61px;
-  align-items: end;
-  padding-bottom: var(--unit);
+  min-height: 0;
+  padding-block: 36px 12px;
 }
 
 th,
@@ -59,7 +60,9 @@ td {
 }
 
 td.title,
-td.queue {
+td.queue,
+td.disc,
+td.source {
   overflow: visible;
 }
 
@@ -67,15 +70,14 @@ td.queue {
   font-weight: var(--font-medium);
 }
 
-.queue {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.quiet {
+  margin-left: 12px;
 }
 
 .source,
 .stations,
-.per {
+.per,
+.wide {
   display: none;
 }
 
@@ -83,10 +85,16 @@ td.queue {
   grid-column: 1 / -1;
 }
 
+@include m.until(m.$tablet) {
+  .queue .quiet,
+  .disc .quiet {
+    display: block;
+    margin-left: 0;
+  }
+}
+
 @include m.from(m.$tablet) {
-  .source,
-  .stations,
-  .per {
+  .source {
     display: block;
   }
 
@@ -100,22 +108,44 @@ td.queue {
     grid-column: 4 / span 3;
   }
   .length {
-    grid-column: 7 / span 2;
-  }
-  .stations {
-    grid-column: 9;
-    grid-row: 1;
-  }
-  .per {
-    grid-column: 10;
-    grid-row: 1;
+    grid-column: 7;
   }
   .queue {
-    grid-column: 11;
-    grid-row: 1;
+    grid-column: 8 / span 3;
+  }
+  .disc {
+    grid-column: 11 / span 2;
+  }
+  .wide {
+    display: inline;
+  }
+  .narrow {
+    display: none;
+  }
+}
+
+@include m.from(m.$desktop) {
+  .stations,
+  .per {
+    display: block;
+  }
+
+  .source {
+    grid-column: 4 / span 2;
+  }
+  .length {
+    grid-column: 6;
+  }
+  .stations {
+    grid-column: 7;
+  }
+  .per {
+    grid-column: 8 / span 2;
+  }
+  .queue {
+    grid-column: 10 / span 2;
   }
   .disc {
     grid-column: 12;
-    grid-row: 1;
   }
 }

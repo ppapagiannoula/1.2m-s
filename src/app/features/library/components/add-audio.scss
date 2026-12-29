@@ -1,18 +1,32 @@
+@use 'mixins' as m;
+
 :host {
   display: block;
 }
 
 ul {
-  margin-top: var(--unit);
-  white-space: nowrap;
+  margin-block: var(--unit);
+
+  button {
+    display: block;
+
+    @media (pointer: coarse) {
+      min-height: var(--touch-row);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+      text-decoration: none;
+    }
+  }
 }
 
-li {
-  height: var(--unit);
-  display: flex;
+.usage {
+  opacity: 0.6;
 
-  @media (pointer: coarse) {
-    height: calc(2 * var(--unit));
+  @include m.from(m.$tablet) {
+    white-space: nowrap;
   }
 }
 
@@ -34,13 +48,8 @@ form {
 }
 
 input[type='url'] {
-  width: 100%;
-  padding: 6px 0;
-  border: 0;
-  border-bottom: 1px solid var(--ink);
-  background: transparent;
-  color: inherit;
-  font: inherit;
+  @include m.text-field;
+  padding-block: 6px;
 }
 
 .actions {

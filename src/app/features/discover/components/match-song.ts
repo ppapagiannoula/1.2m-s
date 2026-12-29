@@ -28,16 +28,16 @@ export const searchTerm = (title: string): string =>
   imports: [PreviewButton],
   template: `
     @if (item().match; as match) {
-      <p>Shares as “{{ match.title }}” by {{ match.artist }}</p>
-      <app-preview-button [song]="match" />
-      @if (match.storeUrl) {
-        <a class="link" target="_blank" rel="noopener noreferrer" [href]="match.storeUrl">Apple Music ↗</a>
-      }
-      <button type="button" class="link" (click)="collection.setMatch(item().key, undefined)">Remove match</button>
+      <button type="button" class="link quiet" (click)="toggle(match)">
+        Shares as “{{ match.title }}” by {{ match.artist }}
+      </button>
+      <button type="button" class="link quiet" (click)="collection.setMatch(item().key, undefined)">
+        Remove match
+      </button>
     } @else if (!open()) {
       <button
         type="button"
-        class="link strong"
+        class="link quiet"
         [attr.aria-label]="'Find ' + item().title + ' on Apple Music'"
         (click)="start()"
       >
@@ -75,8 +75,9 @@ export const searchTerm = (title: string): string =>
     }
   `,
   styles: `
+    @use 'mixins' as m;
+
     :host {
-      --art: 36px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -91,14 +92,8 @@ export const searchTerm = (title: string): string =>
     }
 
     input {
+      @include m.text-field;
       flex: 1;
-      min-width: 0;
-      border: 0;
-      border-bottom: 1px solid var(--ink);
-      border-radius: 0;
-      background: transparent;
-      color: inherit;
-      font: inherit;
     }
 
     ul {
@@ -115,10 +110,6 @@ export const searchTerm = (title: string): string =>
         flex: 1;
         min-width: 0;
       }
-    }
-
-    .quiet {
-      opacity: 0.65;
     }
   `,
 })
@@ -139,6 +130,11 @@ export class MatchSong {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.request?.abort());
+  }
+
+  /** Lets the visitor check what the recipient will hear. */
+  protected toggle(match: CatalogSong): void {
+    void this.preview.toggle(match);
   }
 
   protected start(): void {

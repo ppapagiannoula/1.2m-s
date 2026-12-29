@@ -1,39 +1,49 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { NotificationService } from '../../core/services/notification.service';
+import { Pill } from '../../shared/components/pill';
 import { MixItem, itemArtist, itemTitle } from '../discover/models/mix';
 import { CollectionService } from '../discover/services/collection.service';
 import { MusicLibraryService } from '../library/services/music-library.service';
+import { copyLink } from './copy-link';
 import { MAX_NAME, MAX_NOTE, MAX_SHARED, SharedEntry, encodeDisc } from './share-code';
 
-/** Name the disc, add a note, pick a cover and get a link. */
+/** Name the disc, add a note, pick a cover, then share or copy the link. */
 @Component({
   selector: 'app-share-disc',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Pill],
   template: `
     <h3 class="label">Share this disc</h3>
-    <label for="disc-name">Name</label>
-    <input
-      #name
-      id="disc-name"
-      [maxLength]="maxName"
-      [value]="collection.details().name"
-      (input)="set('name', name.value)"
-    />
-    <label for="disc-note">Note</label>
-    <textarea
-      #note
-      id="disc-note"
-      rows="2"
-      [maxLength]="maxNote"
-      [value]="collection.details().note"
-      (input)="set('note', note.value)"
-    ></textarea>
-    <label for="disc-cover">Cover</label>
-    <select #cover id="disc-cover" (change)="set('cover', cover.value)">
-      @for (item of collection.items(); track item.key) {
-        <option [value]="item.key" [selected]="item.key === collection.details().cover">{{ title(item) }}</option>
-      }
-    </select>
+    <div class="field">
+      <label for="disc-name">Name</label>
+      <input
+        #name
+        id="disc-name"
+        autocomplete="off"
+        [maxLength]="maxName"
+        [value]="collection.details().name"
+        (input)="set('name', name.value)"
+      />
+    </div>
+    <div class="field">
+      <label for="disc-note">Note</label>
+      <textarea
+        #note
+        id="disc-note"
+        rows="1"
+        [maxLength]="maxNote"
+        [value]="collection.details().note"
+        (input)="set('note', note.value)"
+      ></textarea>
+    </div>
+    <div class="field">
+      <label for="disc-cover">Cover</label>
+      <select #cover id="disc-cover" (change)="set('cover', cover.value)">
+        @for (item of collection.items(); track item.key) {
+          <option [value]="item.key" [selected]="item.key === collection.details().cover">{{ title(item) }}</option>
+        }
+      </select>
+      <span class="change" aria-hidden="true">Change</span>
+    </div>
 
     @if (localFiles()) {
       <p class="hint">
@@ -44,119 +54,170 @@ import { MAX_NAME, MAX_NOTE, MAX_SHARED, SharedEntry, encodeDisc } from './share
       <p class="hint">A link holds the first {{ maxShared }} tracks.</p>
     }
     <div class="actions">
-      <button type="button" class="link strong" (click)="share()">Share</button>
-    </div>
-    @if (link()) {
-      <input class="url" readonly aria-label="Share link" [value]="link()" (focus)="select($event)" />
-      <a class="link" target="_blank" rel="noopener" [href]="link()">Preview the shared disc ↗</a>
-      @if (local) {
-        <p class="hint">This link opens only on this computer until the app is published online.</p>
+      @if (canShare) {
+        <app-pill label="Share" [filled]="true" (press)="share()" />
       }
+      <app-pill label="Copy link" (press)="copy()" />
+      <p class="strong" role="status">{{ status() }}</p>
+    </div>
+    <input
+      class="url"
+      readonly
+      aria-label="Share link"
+      [value]="shortLink()"
+      (focus)="reveal($event)"
+      (blur)="hide($event)"
+    />
+    <a class="link strong open" target="_blank" rel="noopener" [href]="link()"
+      >Open the shared disc <span class="arrow right" aria-hidden="true">↓</span></a
+    >
+    @if (local) {
+      <p class="hint">This link opens only on this computer until the app is published online.</p>
     }
   `,
   styles: `
     @use 'mixins' as m;
 
     :host {
-      display: grid;
-      gap: var(--unit);
-      margin-top: var(--section-gap);
+      display: block;
+
+      @include m.from(m.$desktop) {
+        width: calc(60% - var(--gutter) * 0.4); // Three of its five columns.
+      }
+    }
+
+    .field {
+      position: relative;
+      margin-top: var(--unit);
+    }
+
+    label,
+    .change,
+    .hint {
+      opacity: 0.6;
+    }
+
+    label {
+      display: block;
     }
 
     input,
     textarea,
     select {
-      width: 100%;
-      margin-top: calc(-1 * var(--unit));
-      padding: 6px 0;
-      border: 0;
-      border-bottom: 1px solid var(--ink);
-      border-radius: 0;
-      background: var(--paper);
-      color: inherit;
-      font: inherit;
-      resize: vertical;
-
-      &:focus-visible {
-        outline: 1px dashed var(--ink);
-        outline-offset: 3px;
-      }
+      @include m.text-field;
+      padding-block: 2px 3px;
+      resize: none;
+      field-sizing: content;
     }
 
-    .url {
-      margin-top: 0;
+    select {
+      padding-right: 48px;
+      cursor: pointer;
+      text-overflow: ellipsis;
+    }
+
+    option {
+      background: var(--paper);
+    }
+
+    .change {
+      position: absolute;
+      right: 0;
+      bottom: 4px;
+      pointer-events: none;
+    }
+
+    .hint {
+      margin-top: var(--unit);
     }
 
     .actions {
       display: flex;
-      gap: var(--gutter);
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--unit);
+      margin-top: 17px;
+
+      .strong {
+        margin-left: 4px;
+      }
     }
 
-    .hint {
-      opacity: 0.65;
+    .url {
+      margin-top: 12px;
+      padding: 0 0 3px;
+      border-color: var(--tint);
+      text-overflow: ellipsis;
+
+      &:not(:focus) {
+        color: color-mix(in srgb, var(--ink) 60%, transparent);
+      }
+    }
+
+    .open {
+      display: inline-block;
+      margin-top: var(--unit);
     }
   `,
 })
 export class ShareDisc {
   protected readonly collection = inject(CollectionService);
   private readonly library = inject(MusicLibraryService);
-  private readonly notifications = inject(NotificationService);
   protected readonly title = itemTitle;
   protected readonly maxName = MAX_NAME;
   protected readonly maxNote = MAX_NOTE;
   protected readonly maxShared = MAX_SHARED;
   protected readonly local = ['localhost', '127.0.0.1'].includes(location.hostname);
 
-  private readonly made = signal<{ url: string; items: readonly MixItem[] } | null>(null);
-  /** Hidden as soon as the disc changes, so an outdated link is never offered. */
+  /** Without a system share sheet, Share could only copy, which Copy link already does. */
+  protected readonly canShare = typeof navigator.share === 'function';
+  protected readonly status = signal('');
+
+  /** Always describes the disc as it is now. */
   protected readonly link = computed(() => {
-    const made = this.made();
-    return made?.items === this.collection.items() ? made.url : '';
+    const { name, note, cover } = this.collection.details();
+    const code = encodeDisc({
+      name,
+      note,
+      cover: Math.max(
+        0,
+        this.collection.items().findIndex((i) => i.key === cover),
+      ),
+      entries: this.entries(),
+    });
+    return new URL(`disc#${code}`, document.baseURI).href;
   });
+  protected readonly shortLink = computed(() => this.link().replace(/^https?:\/\//, ''));
   protected readonly localFiles = computed(() => this.entries().some((e) => e.kind === 'file'));
 
   private readonly entries = computed(() => this.collection.items().map((item) => this.entry(item)));
 
   protected set(field: 'name' | 'note' | 'cover', value: string): void {
     this.collection.describe({ [field]: value });
-    this.made.set(null);
+    this.status.set('');
   }
 
-  /** The system share sheet where there is one, otherwise the clipboard. The link is shown either way. */
   protected async share(): Promise<void> {
-    const url = this.build();
-    if (typeof navigator.share === 'function') {
-      // Rejects when the visitor closes the sheet, which is not an error.
-      await navigator.share({ title: this.collection.details().name || 'A disc for you', url }).catch(() => undefined);
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      this.notifications.info('Link copied.');
-    } catch {
-      this.notifications.error('Could not copy. Select the link below and copy it yourself.');
-    }
+    this.status.set('');
+    // Rejects when the visitor closes the sheet, which is not an error.
+    await navigator
+      .share({ title: this.collection.details().name || 'A disc for you', url: this.link() })
+      .catch(() => undefined);
   }
 
-  protected select(event: Event): void {
-    (event.target as HTMLInputElement).select();
+  protected async copy(): Promise<void> {
+    this.status.set(await copyLink(this.link()));
   }
 
-  private build(): string {
-    const { name, note, cover } = this.collection.details();
-    const items = this.collection.items();
-    const code = encodeDisc({
-      name,
-      note,
-      cover: Math.max(
-        0,
-        items.findIndex((i) => i.key === cover),
-      ),
-      entries: this.entries(),
-    });
-    const url = new URL(`disc#${code}`, document.baseURI).href;
-    this.made.set({ url, items });
-    return url;
+  /** The field shows a short address, and the whole one while it is selected to be copied by hand. */
+  protected reveal(event: Event): void {
+    const field = event.target as HTMLInputElement;
+    field.value = this.link();
+    field.select();
+  }
+
+  protected hide(event: Event): void {
+    (event.target as HTMLInputElement).value = this.shortLink();
   }
 
   private entry(item: MixItem): SharedEntry {

@@ -19,10 +19,11 @@ Needs Node 24 (or 20.19+ / 22.12+).
 
 - Play, pause, stop, previous, next, shuffle, repeat, seek (24 stations), volume, lid.
 - Import MP3 files (picker or drag and drop) or a direct audio URL. Imports are kept in IndexedDB and never uploaded.
-- Ten-band equalizer with preamp on the Web Audio API: nine presets and an editable Custom curve.
-- Queue: add or remove tracks in the Library table. Light and dark themes. Ctrl+G shows the design grid. Space plays or pauses.
+- Ten-band equalizer with preamp on the Web Audio API: eight presets, an editable Custom curve, and your own named presets saved in the browser.
+- Queue: tracks you queue in the Library table play next, then the library carries on in order. Light and dark themes. Ctrl+G shows the design grid. Space plays or pauses.
 - **Your disc** (section 05): a playlist mixing Apple Music songs and your library tracks ("To disc" in the Library table). Reorder, name it, add a note and a cover, and share it as a link. For an imported file you can confirm its Apple Music match, so the link carries the 30-second preview and store link; unmatched files go by name only.
 - **Apple Music search:** songs, albums and artists, with 30-second previews that play on the main disc.
+- **Storage:** Add audio shows what imported files take up in the browser and can remove them all.
 - **Stations:** the current track in six equal parts, with the playing part marked. Click a caption to play that part, a bead to seek, a lid to open it.
 
 Not built yet: Spotify, full-song Apple Music playback, saving several playlists or exporting them. `MusicProvider` is the starting point for another source.
@@ -32,13 +33,15 @@ Not built yet: Spotify, full-song Apple Music playback, saving several playlists
 ```
 src/app/
   core/        Track model, formatting, notices, preferences, theme
-  shared/      Pill, section heading, toast, grid overlay
+  shared/      Pill, section heading, theme toggle, toast, grid overlay
   features/
     player/    AudioPlayerService, PlaybackService, disc, transport, volume, page
     library/   MusicLibraryService, IndexedDB store, providers, list, table, import
     discover/  Apple catalog search, preview player, collection
-    equalizer/ presets, EqualizerService, bead plot, gallery
+    equalizer/ presets, EqualizerService, bead plot, card, gallery
     disc-story/ "The disc" and "Stations" sections
+    share/     shared disc link and page
+    not-found/ 404 page, also shown for a broken shared link
 src/styles/    design tokens, themes, mixins, breakpoints
 public/        fonts and exported Figma artwork
 ```
@@ -50,7 +53,7 @@ public/        fonts and exported Figma artwork
 - **Cross-origin audio:** the element uses `crossorigin="anonymous"` so the equalizer can read it. A remote server without CORS headers cannot be played.
 - **Object URLs** are created and revoked only by `MusicLibraryService`.
 - **Theming:** components use `--paper`, `--ink`, `--accent`, `--rule` and `--tint`. Edit the palette in `src/styles/_colors.scss`, type in `_typography.scss`, spacing in `_variables.scss`.
-- **Preset names** follow Figma: Flat (normal), Bass (bass boost), Tech (techno). Classical and Custom are additions from the brief.
+- **Preset names** follow Figma: Flat (normal), Bass (bass boost), Tech (techno). Custom is an addition from the brief.
 
 ## Apple Music search
 

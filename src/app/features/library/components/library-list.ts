@@ -23,8 +23,7 @@ import { MusicLibraryService } from '../services/music-library.service';
               [attr.aria-current]="player.track()?.id === track.id ? 'true' : null"
               (click)="playback.playTrack(track.id)"
             >
-              <span>{{ roman(i + 1) }}</span>
-              <span class="marker" aria-hidden="true"></span>
+              <span class="number">{{ roman(i + 1) }}</span>
               <span class="title">{{ track.title }}</span>
               <span class="time">{{ shortClock(track.duration) }}</span>
             </button>

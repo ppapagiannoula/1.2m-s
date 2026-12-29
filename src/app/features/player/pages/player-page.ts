@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -7,14 +8,15 @@ import {
   effect,
   ElementRef,
   inject,
-  signal,
   untracked,
   viewChild,
 } from '@angular/core';
 import { AppearanceService } from '../../../core/services/appearance.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { clock, spokenTime, trackWord } from '../../../core/utils/format';
+import { observeSize } from '../../../core/utils/observe-size';
 import { Pill } from '../../../shared/components/pill';
+import { ThemeToggle } from '../../../shared/components/theme-toggle';
 import { PreviewPlayerService } from '../../discover/services/preview-player.service';
 import { DiscoverSection } from '../../discover/components/discover-section';
 import { DiscSection } from '../../disc-story/components/disc-section';
@@ -48,10 +50,10 @@ import { PlaybackService } from '../services/playback.service';
     LibraryTable,
     Pill,
     StationsSection,
+    ThemeToggle,
     Transport,
     Volume,
   ],
-  host: { '(window:resize)': 'measure()' },
   templateUrl: './player-page.html',
   styleUrl: './player-page.scss',
 })
@@ -63,9 +65,9 @@ export class PlayerPage {
   private readonly notifications = inject(NotificationService);
   protected readonly preview = inject(PreviewPlayerService);
 
+  /** Rendered later than the page itself, so the browser cannot find it for an address ending in #library. */
+  private readonly libraryTable = viewChild<string, ElementRef<HTMLElement>>('libraryTable', { read: ElementRef });
   private readonly first = viewChild.required<ElementRef<HTMLElement>>('first');
-  private readonly columnWidth = signal(0);
-  protected readonly gridSpec = computed(() => `12 columns of ${this.columnWidth()} · gutter 20 · margin 20`);
 
   protected readonly discState = computed((): DiscState => {
     if (this.preview.song()) return this.preview.duration() ? 'ready' : 'loading';
@@ -83,7 +85,9 @@ export class PlayerPage {
   protected readonly time = computed(() => `${clock(this.discTime())} / ${clock(this.discDuration())}`);
   protected readonly remaining = computed(() => {
     if (this.preview.song()) return `${spokenTime(this.discDuration() - this.discTime())} of preview left`;
+    if (this.playback.lidOpen()) return 'Lid open, the disc is stopped';
     if (!this.player.track()) return '';
+    if (this.discState() === 'loading') return 'Loading the disc…';
     if (this.player.status() === 'loading') return 'Loading audio…';
     return `${spokenTime(this.player.remaining())} remaining`;
   });
@@ -95,14 +99,17 @@ export class PlayerPage {
   constructor() {
     const destroyRef = inject(DestroyRef);
     // The sticky offset of the first screen depends on its rendered height.
-    afterNextRender(() => {
-      const el = this.first().nativeElement;
-      const observer = new ResizeObserver(() => el.style.setProperty('--first-height', `${el.offsetHeight}px`));
-      observer.observe(el);
-      destroyRef.onDestroy(() => observer.disconnect());
-    });
+    afterNextRender(() =>
+      observeSize(this.first().nativeElement, destroyRef, (el) =>
+        el.style.setProperty('--first-height', `${el.offsetHeight}px`),
+      ),
+    );
     void this.library.init();
-    this.measure();
+    // After rendering: the sections above it need their height first.
+    afterRenderEffect(() => {
+      const table = this.libraryTable()?.nativeElement;
+      if (table && location.hash === '#library') table.scrollIntoView({ behavior: 'instant' });
+    });
     effect(() => {
       const message = this.player.error();
       if (message) untracked(() => this.notifications.error(message));
@@ -117,9 +124,5 @@ export class PlayerPage {
   protected skip(step: 'previous' | 'next' | 'stop'): void {
     this.preview.stop();
     this.playback[step]();
-  }
-
-  protected measure(): void {
-    this.columnWidth.set(Math.floor((document.documentElement.clientWidth - 2 * 20 - 11 * 20) / 12));
   }
 }

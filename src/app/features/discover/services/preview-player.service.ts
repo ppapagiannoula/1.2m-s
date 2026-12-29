@@ -1,4 +1,5 @@
 import { DestroyRef, InjectionToken, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { shortClock } from '../../../core/utils/format';
 import { AudioPlayerService } from '../../player/services/audio-player.service';
 import { CatalogSong } from '../models/catalog';
 
@@ -57,6 +58,12 @@ export class PreviewPlayerService {
       this.listeners.abort();
       this.stop();
     });
+  }
+
+  /** The song's length, or how far its preview has got. */
+  lengthOf(song: CatalogSong): string {
+    if (this.songId() !== song.id || !this._duration()) return shortClock(song.duration);
+    return `${shortClock(this._time())} / ${shortClock(this._duration())}`;
   }
 
   async toggle(song: CatalogSong): Promise<void> {

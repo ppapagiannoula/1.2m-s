@@ -1,0 +1,62 @@
+<app-section-heading number="01" title="Equalizer">
+  <button type="button" class="link" (click)="equalizer.select('flat')">Reset to Flat</button>
+</app-section-heading>
+@if (!equalizer.supported()) {
+  <p class="warning" role="alert">This browser has no Web Audio support, so sound modes are unavailable.</p>
+}
+
+<div class="grid">
+  @for (preset of equalizer.presets; track preset.id) {
+    <app-eq-card
+      [name]="preset.name"
+      [description]="preset.description"
+      [settings]="preset"
+      [active]="equalizer.presetId() === preset.id"
+      (choose)="equalizer.select(preset.id)"
+    />
+  }
+
+  <app-eq-card
+    name="Custom"
+    description="Click a bead to set a band."
+    [settings]="equalizer.customSettings()"
+    [active]="equalizer.presetId() === custom"
+    [editable]="true"
+    (choose)="equalizer.select(custom)"
+    (change)="edit($event)"
+  >
+    <form class="foot" (submit)="save($event, name)">
+      <input
+        #name
+        type="text"
+        required
+        pattern=".*\S.*"
+        autocomplete="off"
+        placeholder="Name this preset"
+        aria-label="Name this preset"
+        [maxLength]="maxName"
+      />
+      <button type="submit" class="link strong">Save preset</button>
+    </form>
+  </app-eq-card>
+
+  @for (preset of equalizer.savedPresets(); track preset.id) {
+    <app-eq-card
+      [name]="preset.name"
+      [description]="preset.description"
+      [settings]="preset"
+      [active]="equalizer.presetId() === preset.id"
+      (choose)="equalizer.select(preset.id)"
+    >
+      <button
+        type="button"
+        class="foot link strong"
+        [attr.aria-label]="'Delete preset ' + preset.name"
+        (click)="equalizer.deletePreset(preset.id)"
+      >
+        Delete
+      </button>
+    </app-eq-card>
+  }
+  <p class="hint quiet">Saved presets stay in this browser.</p>
+</div>

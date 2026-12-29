@@ -27,4 +27,14 @@ describe('Disc', () => {
     const { el } = await render({ state: 'empty' });
     expect(el.textContent).toContain('No disc');
   });
+
+  it('says so while the lid is open or the disc loads', async () => {
+    const { fixture, el } = await render({ state: 'lidOpen', time: 145, duration: 349 });
+    expect(el.textContent).toContain('Lid open, insert or remove the disc');
+    expect(el.querySelectorAll('circle.ink.bead')).toHaveLength(0);
+    fixture.componentRef.setInput('state', 'loading');
+    await fixture.whenStable();
+    expect(el.textContent).toContain('Loading…');
+    expect(el.querySelectorAll('circle.ink.bead')).toHaveLength(3);
+  });
 });

@@ -75,6 +75,29 @@ describe('EqualizerService', () => {
     expect(create(() => null).presetId()).toBe('jazz');
   });
 
+  it('keeps a named preset across a reload and falls back to Flat when it is deleted', () => {
+    const eq = create(() => null);
+    eq.setBand(0, 6);
+    eq.savePreset('  Evening ');
+    const { id, name, gains } = eq.savedPresets()[0];
+    expect([name, gains[0], eq.presetId()]).toEqual(['Evening', 6, id]);
+
+    TestBed.resetTestingModule();
+    const again = create(() => null);
+    expect(again.settings().gains[0]).toBe(6);
+    again.deletePreset(id);
+    expect(again.presetId()).toBe('flat');
+    expect(again.savedPresets()).toEqual([]);
+  });
+
+  it('ignores a saved choice that no longer exists', () => {
+    localStorage.setItem(
+      'audio-object:equalizer',
+      JSON.stringify({ presetId: 'gone', preamp: 0, gains: PRESETS[1].gains }),
+    );
+    expect(create(() => null).presetId()).toBe('flat');
+  });
+
   it('degrades when Web Audio is missing', () => {
     const eq = create(() => null);
     eq.connect({} as HTMLMediaElement);

@@ -7,7 +7,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   host: { 'aria-hidden': 'true' },
   template: `@for (column of columns; track column) {
     <div [class.from-tablet]="column > 4">
-      <span>{{ column < 10 ? '0' + column : column }}</span>
+      <span class="label">{{ column < 10 ? '0' + column : column }}</span>
     </div>
   }`,
   styles: `
@@ -22,14 +22,11 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     }
 
     div {
-      border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+      padding: 6px 5px;
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+      border-block: 0;
       background: color-mix(in srgb, var(--accent) 6%, transparent);
-    }
-
-    span {
-      @include m.text-spec;
-      display: block;
-      padding: 4px 3px;
     }
   `,
 })

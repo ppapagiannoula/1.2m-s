@@ -6,7 +6,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<button
     type="button"
-    [class.on]="pressed()"
+    [class.on]="pressed() || filled()"
     [attr.aria-pressed]="pressed() ?? null"
     (click)="press.emit()"
   >
@@ -45,5 +45,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 export class Pill {
   readonly label = input.required<string>();
   readonly pressed = input<boolean>();
+  /** Drawn solid without being a toggle: the main action of a group. */
+  readonly filled = input(false);
   readonly press = output<void>();
 }

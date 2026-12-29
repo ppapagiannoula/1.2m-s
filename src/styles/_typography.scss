@@ -27,8 +27,9 @@ $latin: 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, 
 
   --text-body: #{rem(11)};
   --text-label: #{rem(9)};
-  --text-tooltip: #{rem(10)};
   --leading: #{rem(12)};
-  --tracking-label: 0.06em;
+  // A touch more than Figma's 0 and 6%: it applies the font's small optical size, which our font files leave out.
+  --tracking-body: 0.012em;
+  --tracking-label: 0.08em;
   --tracking-spec: 0.04em;
 }

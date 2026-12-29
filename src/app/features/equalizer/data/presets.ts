@@ -57,13 +57,7 @@ export const PRESETS: readonly EqPreset[] = [
     preamp: -5,
     gains: [-3, -2, 0, 3, 5, 4, 1, -1, -2, -2],
   },
-  {
-    id: 'classical',
-    name: 'Classical',
-    description: 'Full lows, soft presence.',
-    preamp: -4,
-    gains: [4, 3, 2, 1, -1, -1, 0, 2, 3, 3],
-  },
 ];
 
 export const CUSTOM_ID = 'custom';
+export const MAX_PRESET_NAME = 24;

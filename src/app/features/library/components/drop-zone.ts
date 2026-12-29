@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { PlaybackService } from '../../player/services/playback.service';
-import { MusicLibraryService } from '../services/music-library.service';
 
 /** Accepts MP3 files dropped anywhere on the page. */
 @Component({
@@ -29,7 +28,6 @@ import { MusicLibraryService } from '../services/music-library.service';
   `,
 })
 export class DropZone {
-  private readonly library = inject(MusicLibraryService);
   private readonly playback = inject(PlaybackService);
   protected readonly active = signal(false);
 
@@ -51,9 +49,7 @@ export class DropZone {
     if (!this.hasFiles(event)) return;
     event.preventDefault();
     this.active.set(false);
-    void this.library
-      .importFiles([...(event.dataTransfer?.files ?? [])])
-      .then(({ added }) => added.length && this.playback.cue(added[0].id));
+    void this.playback.importFiles([...(event.dataTransfer?.files ?? [])]);
   }
 
   private hasFiles(event: DragEvent): boolean {

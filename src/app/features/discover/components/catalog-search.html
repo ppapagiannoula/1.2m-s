@@ -51,21 +51,22 @@
       <p class="message">Nothing found. Check the spelling or try fewer words.</p>
     } @else if (songs().length) {
       <div class="selection">
-        <button type="button" class="link" [disabled]="!canSelect()" (click)="toggleAll()">
-          {{ allSelected() ? 'Clear selection' : 'Select all' }}
-        </button>
+        <p class="label">{{ announcement() }}</p>
         @if (selected().length) {
           <button type="button" class="link strong" (click)="add(selected())">
             Add {{ selected().length }} to your disc
           </button>
         }
+        <button type="button" class="link" [disabled]="!canSelect()" (click)="toggleAll()">
+          {{ allSelected() ? 'Clear selection' : 'Select all' }}
+        </button>
       </div>
       <ul class="rows">
         @for (song of songs(); track song.id) {
           <li>
             <input
               type="checkbox"
-              [checked]="isSelected(song.id)"
+              [checked]="isSelected(song.id) || collection.hasSong(song.id)"
               [disabled]="collection.hasSong(song.id)"
               [attr.aria-label]="'Select ' + song.title"
               (change)="toggleSelect(song.id)"
@@ -76,8 +77,8 @@
               <p>{{ song.artist }}</p>
               <p class="quiet">{{ song.album }}</p>
             </div>
-            <span class="duration">{{ shortClock(song.duration) }}</span>
-            <div class="actions">
+            <span class="duration">{{ preview.lengthOf(song) }}</span>
+            <span class="add">
               @if (collection.hasSong(song.id)) {
                 <span class="quiet">Added</span>
               } @else {
@@ -90,17 +91,17 @@
                   Add
                 </button>
               }
-              @if (song.storeUrl) {
-                <a
-                  class="link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  [href]="song.storeUrl"
-                  [attr.aria-label]="'Open ' + song.title + ' in Apple Music (new tab)'"
-                  >Apple Music</a
-                >
-              }
-            </div>
+            </span>
+            @if (song.storeUrl) {
+              <a
+                class="link store"
+                target="_blank"
+                rel="noopener noreferrer"
+                [href]="song.storeUrl"
+                [attr.aria-label]="'Open ' + song.title + ' in Apple Music (new tab)'"
+                >Apple Music</a
+              >
+            }
           </li>
         }
       </ul>
@@ -109,13 +110,13 @@
         @for (album of albums(); track album.id) {
           <li>
             <button type="button" class="pick" (click)="open('albums', album.id, album.title)">
-              <img [src]="album.artworkUrl" alt="" width="48" height="48" loading="lazy" />
+              <img [src]="album.artworkUrl" alt="" width="36" height="36" loading="lazy" />
               <span class="text">
                 <span class="strong">{{ album.title }}</span>
                 <span>{{ album.artist }}</span>
                 <span class="quiet">{{ album.year }}, {{ album.songCount }} songs</span>
               </span>
-              <span aria-hidden="true">→</span>
+              <span class="arrow right" aria-hidden="true">↓</span>
             </button>
           </li>
         }
@@ -127,7 +128,7 @@
                 <span class="strong">{{ artist.name }}</span>
                 <span class="quiet">{{ artist.genre }}</span>
               </span>
-              <span aria-hidden="true">→</span>
+              <span class="arrow right" aria-hidden="true">↓</span>
             </button>
           </li>
         }

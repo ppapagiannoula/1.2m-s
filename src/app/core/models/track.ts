@@ -12,4 +12,6 @@ export interface Track {
   readonly duration: number;
   readonly url: string;
   readonly origin: TrackOrigin;
+  /** Bytes kept in the browser, for imported files. */
+  readonly size?: number;
 }

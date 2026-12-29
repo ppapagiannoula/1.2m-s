@@ -10,8 +10,8 @@ button {
   @include m.focus-ring;
   position: relative;
   display: block;
-  width: var(--art, 48px);
-  height: var(--art, 48px);
+  width: 36px;
+  height: 36px;
   background: var(--tint);
 
   &:disabled {
@@ -26,53 +26,56 @@ img {
   height: 100%;
 }
 
-// An ink bead with a play triangle, pause bars while playing.
-.badge {
+// An ink bead. The triangle appears under the pointer; two rings and pause bars while playing.
+svg {
   position: absolute;
   inset: 0;
-  margin: auto;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--ink);
-  transition: transform var(--motion-fast);
+}
 
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 6px 5px 6px 8px;
-    background: var(--paper);
-    clip-path: polygon(0 0, 100% 50%, 0 100%);
+.dot {
+  fill: var(--ink);
+}
+
+.ring {
+  fill: none;
+  stroke: var(--ink);
+  transform-origin: center;
+  animation: pulse 900ms ease-in-out infinite alternate;
+
+  + .ring {
+    animation-delay: 300ms;
   }
 }
 
-button:not(:disabled):hover .badge {
-  transform: scale(1.15);
+.glyph {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 1.5;
 }
 
-.playing .badge::after,
-.loading .badge::after {
-  inset: 6px 7px;
-  clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0);
+.play {
+  fill: var(--paper);
+  stroke: none;
+  opacity: 0;
+  transition: opacity var(--motion-fast);
 }
 
-.loading .badge {
+button:hover .play,
+button:focus-visible .play {
+  opacity: 1;
+}
+
+// Rings stay readable over any artwork.
+.playing img {
+  opacity: 0.35;
+}
+
+.loading .dot {
   animation: pulse 900ms ease-in-out infinite alternate;
 }
 
 .error {
   outline: 1px solid var(--accent);
-}
-
-// Progress of the preview along the bottom edge.
-button::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -3px;
-  width: calc(var(--progress) * 100%);
-  height: 2px;
-  background: var(--ink);
 }
 
 @keyframes pulse {
@@ -82,7 +85,8 @@ button::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loading .badge {
+  .ring,
+  .loading .dot {
     animation: none;
   }
 }

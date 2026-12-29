@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { NotificationService } from '../../../core/services/notification.service';
-import { shortClock } from '../../../core/utils/format';
+import { counted } from '../../../core/utils/format';
 import { Pill } from '../../../shared/components/pill';
 import {
   CatalogAlbum,
@@ -14,9 +14,9 @@ import { CollectionService } from '../services/collection.service';
 import { PreviewPlayerService } from '../services/preview-player.service';
 import { PreviewButton } from './preview-button';
 
-export const SEARCH_DELAY_MS = 600;
+const SEARCH_DELAY_MS = 600;
 
-export type SearchKind = 'songs' | 'albums' | 'artists';
+type SearchKind = 'songs' | 'albums' | 'artists';
 
 type Results =
   | { readonly kind: 'songs'; readonly items: readonly CatalogSong[] }
@@ -40,9 +40,8 @@ interface Opened {
 export class CatalogSearch {
   private readonly catalog = inject(MUSIC_CATALOG);
   private readonly notifications = inject(NotificationService);
-  private readonly preview = inject(PreviewPlayerService);
+  protected readonly preview = inject(PreviewPlayerService);
   protected readonly collection = inject(CollectionService);
-  protected readonly shortClock = shortClock;
 
   protected readonly kinds: readonly { id: SearchKind; label: string }[] = [
     { id: 'songs', label: 'Songs' },
@@ -82,7 +81,7 @@ export class CatalogSearch {
     if (this.status() === 'loading') return 'Searching…';
     if (this.status() !== 'done') return '';
     const n = this.results().items.length;
-    return n ? `${n} ${n === 1 ? 'result' : 'results'}` : 'No results';
+    return n ? counted(n, 'result') : 'No results';
   });
 
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -147,7 +146,7 @@ export class CatalogSearch {
 
   add(songs: readonly CatalogSong[]): void {
     const n = this.collection.add(songs);
-    if (n) this.notifications.info(n === 1 ? `Added “${songs[0].title}”.` : `Added ${n} songs.`);
+    if (n) this.notifications.info(n === 1 ? `Added “${songs[0].title}”.` : `Added ${counted(n, 'song')}.`);
     this.selectedIds.update((ids) => new Set([...ids].filter((id) => !this.collection.hasSong(id))));
   }
 

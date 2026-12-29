@@ -1,6 +1,6 @@
 import { DestroyRef, InjectionToken, Injectable, computed, inject, signal } from '@angular/core';
 import { PreferencesService } from '../../../core/services/preferences.service';
-import { BANDS, BAND_Q, CUSTOM_ID, EqSettings, MAX_GAIN, PRESETS } from '../data/presets';
+import { BANDS, BAND_Q, CUSTOM_ID, EqPreset, EqSettings, MAX_GAIN, MAX_PRESET_NAME, PRESETS } from '../data/presets';
 
 export const AUDIO_CONTEXT_FACTORY = new InjectionToken<() => AudioContext | null>('AUDIO_CONTEXT_FACTORY', {
   providedIn: 'root',
@@ -11,20 +11,25 @@ interface SavedEq extends EqSettings {
   readonly presetId: string;
 }
 
-const isSaved = (v: unknown): v is SavedEq => {
-  const s = v as Partial<SavedEq> | null;
+const isSettings = (v: unknown): v is EqSettings => {
+  const s = v as Partial<EqSettings> | null;
   return (
-    typeof s?.presetId === 'string' &&
-    typeof s.preamp === 'number' &&
+    typeof s?.preamp === 'number' &&
     Array.isArray(s.gains) &&
     s.gains.length === BANDS.length &&
     s.gains.every((g) => Number.isFinite(g))
   );
 };
 
+const isSaved = (v: unknown): v is SavedEq => isSettings(v) && typeof (v as SavedEq).presetId === 'string';
+
+const isPresets = (v: unknown): v is EqPreset[] =>
+  Array.isArray(v) &&
+  v.every((p) => isSettings(p) && typeof (p as EqPreset).id === 'string' && typeof (p as EqPreset).name === 'string');
+
 const clamp = (db: number): number => Math.max(-MAX_GAIN, Math.min(MAX_GAIN, db));
 const linear = (db: number): number => 10 ** (db / 20);
-const FLAT: EqSettings = PRESETS[0];
+const FLAT = PRESETS[0];
 
 /**
  * Web Audio graph: media element -> preamp -> 10 peaking filters -> speakers.
@@ -46,12 +51,16 @@ export class EqualizerService {
   );
   private readonly custom = signal<EqSettings>(this.saved.presetId === CUSTOM_ID ? this.saved : FLAT);
 
+  private readonly own = signal<readonly EqPreset[]>(this.preferences.read('equalizer-presets', [], isPresets));
+
   readonly presets = PRESETS;
-  readonly presetId = signal(this.saved.presetId);
+  /** Curves the visitor named and kept. Stored in this browser only. */
+  readonly savedPresets = this.own.asReadonly();
+  readonly presetId = signal(this.known(this.saved.presetId) ? this.saved.presetId : FLAT.id);
   readonly supported = signal(true);
   readonly customSettings = this.custom.asReadonly();
   readonly settings = computed<EqSettings>(() =>
-    this.presetId() === CUSTOM_ID ? this.custom() : (PRESETS.find((p) => p.id === this.presetId()) ?? FLAT),
+    this.presetId() === CUSTOM_ID ? this.custom() : (this.find(this.presetId()) ?? FLAT),
   );
 
   constructor() {
@@ -93,7 +102,7 @@ export class EqualizerService {
   }
 
   select(presetId: string): void {
-    if (presetId !== CUSTOM_ID && !PRESETS.some((p) => p.id === presetId)) return;
+    if (!this.known(presetId)) return;
     this.presetId.set(presetId);
     this.commit();
   }
@@ -111,6 +120,41 @@ export class EqualizerService {
     this.custom.set({ preamp: clamp(db), gains: [...this.settings().gains] });
     this.presetId.set(CUSTOM_ID);
     this.commit();
+  }
+
+  /** Keeps the custom curve under a name and switches to it. */
+  savePreset(input: string): void {
+    const name = input.trim().slice(0, MAX_PRESET_NAME);
+    if (!name) return;
+    const { preamp, gains } = this.custom();
+    const preset: EqPreset = {
+      id: `own-${crypto.randomUUID()}`,
+      name,
+      description: 'Your preset, saved from Custom.',
+      preamp,
+      gains: [...gains],
+    };
+    this.keep([...this.own(), preset]);
+    this.select(preset.id);
+  }
+
+  deletePreset(id: string): void {
+    const active = this.presetId() === id;
+    this.keep(this.own().filter((p) => p.id !== id));
+    if (active) this.select(FLAT.id);
+  }
+
+  private keep(presets: readonly EqPreset[]): void {
+    this.own.set(presets);
+    this.preferences.write('equalizer-presets', presets);
+  }
+
+  private find(id: string): EqPreset | undefined {
+    return PRESETS.find((p) => p.id === id) ?? this.own().find((p) => p.id === id);
+  }
+
+  private known(id: string): boolean {
+    return id === CUSTOM_ID || !!this.find(id);
   }
 
   private commit(): void {

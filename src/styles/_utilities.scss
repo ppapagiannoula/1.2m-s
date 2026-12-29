@@ -9,11 +9,39 @@
 }
 
 .spec {
-  @include m.text-spec;
+  @include m.text-label;
+  letter-spacing: var(--tracking-spec);
+  color: var(--accent);
 }
 
 .link {
   @include m.link;
+}
+
+.quiet {
+  opacity: 0.5;
+
+  &:is(a, button):is(:hover, :focus-visible) {
+    opacity: 1;
+  }
+}
+
+// Marks what is playing or in use.
+.dot {
+  @include m.bead(7px);
+  display: inline-block;
+  margin-right: 4px;
+  background: var(--accent);
+}
+
+.arrow {
+  display: inline-block;
+  margin-left: 4px;
+
+  // The font has no right arrow, so the down arrow is turned.
+  &.right {
+    transform: rotate(-90deg);
+  }
 }
 
 .visually-hidden {

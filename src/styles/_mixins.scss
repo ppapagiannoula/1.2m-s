@@ -5,7 +5,7 @@
   font-size: var(--text-body);
   font-weight: var(--font-regular);
   line-height: var(--leading);
-  letter-spacing: 0;
+  letter-spacing: var(--tracking-body);
 }
 
 @mixin text-label {
@@ -14,15 +14,6 @@
   line-height: var(--leading);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-}
-
-@mixin text-spec {
-  font-size: var(--text-label);
-  font-weight: var(--font-medium);
-  line-height: var(--leading);
-  letter-spacing: var(--tracking-spec);
-  text-transform: uppercase;
-  color: var(--accent);
 }
 
 @mixin button-reset {
@@ -57,6 +48,25 @@
   }
 }
 
+// A ruled 18px list row that inverts under the pointer, as in the Figma "Library row".
+@mixin ruled-row {
+  min-height: var(--row-height);
+  border-top: 1px solid var(--tint);
+
+  @media (pointer: coarse) {
+    min-height: var(--touch-row);
+  }
+}
+
+@mixin row-hover {
+  @media (hover: hover) {
+    &:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+  }
+}
+
 // Enlarges the touch target without changing the drawn size.
 @mixin hit-area($block, $inline: $block) {
   position: relative;
@@ -83,11 +93,36 @@
   border-radius: 50%;
 }
 
-@mixin bead-filled {
-  background: var(--ink);
+// The Figma "Mark": a 12px disc with a 3.2px hole, drawn so it follows the theme.
+@mixin mark {
+  @include bead(12px);
+  background: radial-gradient(circle, var(--paper) 1.4px, var(--ink) 1.8px);
 }
 
-@mixin bead-empty {
-  border: 1px solid var(--ink);
-  opacity: var(--bead-idle-opacity);
+// A bare field on an ink line. Each use sets its own padding and margins.
+@mixin text-field {
+  @include focus-ring;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+
+  &::placeholder {
+    color: inherit;
+    opacity: 0.5;
+  }
+
+  @media (pointer: coarse) {
+    font-size: 1rem; // Below 16px, iOS zooms on focus.
+    line-height: 1.25;
+  }
 }

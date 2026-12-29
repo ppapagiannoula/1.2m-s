@@ -1,12 +1,8 @@
 @use 'mixins' as m;
-@use './rows' as r;
 
 :host {
   display: block;
-  --art: 36px;
 }
-
-@include r.rows;
 
 header {
   display: flex;
@@ -14,22 +10,68 @@ header {
   gap: var(--gutter);
 }
 
-.message {
-  margin-top: 24px;
+ol {
+  margin-top: var(--unit);
+  border-bottom: 1px solid var(--tint);
 }
 
 li {
+  @include m.ruled-row;
+  display: flex;
+  align-items: center;
   cursor: grab;
+
+  &:has(form) {
+    flex-wrap: wrap;
+  }
 }
 
-// The matcher takes its own line under the row, indented past the number.
-.rows > li {
-  flex-wrap: wrap;
+.number {
+  width: 56px;
+  flex: none;
+
+  @include m.until(m.$tablet) {
+    width: 28px;
+  }
+}
+
+.title {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  li:has(form) & {
+    max-width: 50%;
+  }
+}
+
+.time {
+  width: 36px;
+  flex: none;
+  text-align: right;
 }
 
 .match {
-  flex: 1 0 100%;
-  padding-left: 32px;
+  flex: none;
+  margin-left: 12px;
+
+  // Once it is open the matcher takes its own line under the row.
+  &:has(form) {
+    order: 1;
+    flex: 1 0 100%;
+    margin: 6px 0 12px;
+    padding-left: 56px;
+  }
+}
+
+.hint {
+  margin-top: 11px;
+}
+
+app-share-disc {
+  margin-top: 48px;
 }
 
 .dragged {
@@ -44,38 +86,17 @@ li {
   transform: translateX(12px);
 }
 
-// A library track: the same square as artwork, with a disc glyph.
-.play {
-  @include m.button-reset;
-  @include m.focus-ring;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--art);
-  height: var(--art);
-  background: var(--tint);
-
-  span {
-    @include m.bead(20px);
-    background: radial-gradient(circle, var(--paper) 2px, var(--ink) 3px);
-  }
-}
-
-.number {
-  width: 20px;
-  flex: none;
-}
-
+// Not drawn in the design: they appear beside the duration when the row is in use.
 .controls {
   display: flex;
   flex: none;
+  margin-left: auto;
 
   button {
     @include m.button-reset;
-    @include m.focus-ring(-2px);
-    width: var(--control-size);
-    height: var(--control-size);
-    border-radius: 50%;
+    @include m.focus-ring(-1px);
+    width: 18px;
+    height: 17px;
     text-align: center;
 
     &:hover:not(:disabled) {
@@ -89,8 +110,17 @@ li {
     }
 
     @media (pointer: coarse) {
-      width: 36px;
-      height: 36px;
+      width: 28px;
+      height: 31px;
     }
   }
+
+  @media (hover: hover) {
+    opacity: 0;
+  }
+}
+
+li:hover .controls,
+li:focus-within .controls {
+  opacity: 1;
 }

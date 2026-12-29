@@ -1,6 +1,7 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { Track } from '../../../core/models/track';
 import { NotificationService } from '../../../core/services/notification.service';
+import { counted } from '../../../core/utils/format';
 import { PreferencesService } from '../../../core/services/preferences.service';
 import { MUSIC_PROVIDERS } from '../models/music-provider';
 import { DURATION_PROBE } from './audio-metadata';
@@ -44,7 +45,7 @@ export class MusicLibraryService {
   readonly hasDemos = computed(() => this.items().some((t) => t.origin === 'sample'));
   readonly isImporting = computed(() => this.pending() > 0);
   readonly isLoading = signal(true);
-  readonly totalDuration = computed(() => this.items().reduce((sum, t) => sum + t.duration, 0));
+  readonly importedFiles = computed(() => this.items().filter((t) => t.origin === 'file'));
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.objectUrls.forEach((url) => URL.revokeObjectURL(url)));
@@ -200,6 +201,7 @@ export class MusicLibraryService {
       duration: stored.duration,
       url,
       origin,
+      size: stored.blob?.size,
     };
   }
 
@@ -213,7 +215,7 @@ export class MusicLibraryService {
   }
 
   private report(added: number, rejected: readonly string[], unsaved: number): void {
-    const count = `${added} ${added === 1 ? 'track' : 'tracks'}`;
+    const count = counted(added, 'track');
     if (rejected.length) {
       const names = rejected.slice(0, 3).join(', ') + (rejected.length > 3 ? '…' : '');
       this.notifications.error(`${added ? `Added ${count}. ` : ''}Not a readable MP3: ${names}`);

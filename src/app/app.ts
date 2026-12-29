@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, untracked } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AppearanceService } from './core/services/appearance.service';
 import { PreviewPlayerService } from './features/discover/services/preview-player.service';
@@ -27,6 +27,13 @@ export class App {
   protected readonly appearance = inject(AppearanceService);
   private readonly playback = inject(PlaybackService);
   private readonly preview = inject(PreviewPlayerService);
+
+  constructor() {
+    // A store preview borrows the disc, so it gives way when any lid opens.
+    effect(() => {
+      if (this.playback.lidOpen()) untracked(() => this.preview.stop());
+    });
+  }
 
   /** Ctrl+G shows the grid; Space plays or pauses when nothing else has focus. */
   protected onKey(event: KeyboardEvent): void {

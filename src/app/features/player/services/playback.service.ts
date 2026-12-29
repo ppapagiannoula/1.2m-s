@@ -13,11 +13,13 @@ export class PlaybackService {
   private readonly player = inject(AudioPlayerService);
 
   private readonly ids = signal<readonly string[]>([]);
-  private readonly known = new Set<string>();
+  /** Where the library order continues once the queue is empty. */
+  private anchor = '';
   /** Play order while shuffle is on. */
   private order: string[] = [];
   private lidTimer: ReturnType<typeof setTimeout> | undefined;
 
+  /** Tracks asked for by hand. They play before the library carries on. */
   readonly queue = this.ids.asReadonly();
   readonly shuffle = signal(false);
   readonly repeat = signal(true);
@@ -37,34 +39,28 @@ export class PlaybackService {
     });
   }
 
-  /** New library tracks join the queue; deleted ones leave it. */
+  /** Drops deleted tracks, and puts the first track on an empty disc. */
   sync(tracks: readonly Track[]): void {
     const present = new Set(tracks.map((t) => t.id));
-    const fresh = tracks.filter((t) => !this.known.has(t.id)).map((t) => t.id);
-    fresh.forEach((id) => this.known.add(id));
-    this.known.forEach((id) => present.has(id) || this.known.delete(id));
-    this.ids.update((ids) => [...ids.filter((id) => present.has(id)), ...fresh]);
+    this.ids.update((ids) => (ids.every((id) => present.has(id)) ? ids : ids.filter((id) => present.has(id))));
     this.order = [];
 
     const current = this.player.track();
     if (current && !present.has(current.id)) this.player.unload();
-    if (!this.player.track() && tracks.length) this.player.load(tracks[0]);
+    if (!this.player.track() && tracks.length) this.load(tracks[0]);
   }
 
-  isQueued(id: string): boolean {
-    return this.ids().includes(id);
+  /** 0 plays next, 1 after that, and so on. -1 when not queued. */
+  queuePosition(id: string): number {
+    return this.ids().indexOf(id);
   }
 
   enqueue(id: string): void {
-    if (!this.isQueued(id) && this.library.find(id)) {
-      this.ids.update((ids) => [...ids, id]);
-      this.order = [];
-    }
+    if (this.queuePosition(id) === -1 && this.library.find(id)) this.ids.update((ids) => [...ids, id]);
   }
 
   dequeue(id: string): void {
     this.ids.update((ids) => ids.filter((other) => other !== id));
-    this.order = [];
   }
 
   /** Selects a track and plays it. Selecting the current one resumes it. */
@@ -72,8 +68,15 @@ export class PlaybackService {
     const track = this.library.find(id);
     if (!track) return;
     this.closeLidNow();
-    if (this.player.track()?.id !== id) this.player.load(track);
+    this.dequeue(id);
+    if (this.player.track()?.id !== id) this.load(track);
     void this.player.play();
+  }
+
+  /** Imports files and puts the first one on the disc. */
+  async importFiles(files: Iterable<File>): Promise<void> {
+    const { added } = await this.library.importFiles(files);
+    if (added.length) this.cue(added[0].id);
   }
 
   /** Puts a newly added track on the disc without playing it, unless something is playing. */
@@ -82,7 +85,7 @@ export class PlaybackService {
     if (!track || this.player.isPlaying() || this.player.status() === 'loading') return;
     this.sync(this.library.tracks());
     this.closeLidNow();
-    this.player.load(track);
+    this.load(track);
   }
 
   toggle(): void {
@@ -153,55 +156,53 @@ export class PlaybackService {
     this.discLoading.set(false);
   }
 
-  private advance(step: 1 | -1, automatic: boolean): void {
-    const currentId = this.player.track()?.id ?? '';
-    const order = this.playOrder(currentId);
-    if (!order.length) {
-      if (automatic) this.player.stop();
-      return;
-    }
-    const index = order.indexOf(currentId);
-    let target: number;
-    if (index === -1) {
-      // The current track was taken out of the queue: continue from its place in the library.
-      const tracks = this.library.tracks();
-      const at = tracks.findIndex((t) => t.id === currentId);
-      const after = tracks.slice(at + 1).find((t) => order.includes(t.id));
-      target = after ? order.indexOf(after.id) : 0;
-    } else {
-      target = index + step;
-    }
+  private load(track: Track): void {
+    this.anchor = track.id;
+    this.player.load(track);
+  }
 
-    const wraps = target < 0 || target >= order.length;
-    if (wraps && automatic && !this.repeat()) {
-      this.player.stop();
+  private advance(step: 1 | -1, automatic: boolean): void {
+    const resume = automatic || this.player.isPlaying() || this.player.status() === 'loading';
+    const queued = step === 1 ? this.library.find(this.ids()[0] ?? null) : undefined;
+    if (queued) {
+      this.dequeue(queued.id);
+      // Not load(): the library order carries on from where it was left.
+      this.player.load(queued);
+    } else if (!this.advanceInLibrary(step, automatic)) {
       return;
     }
-    const id = order[(target + order.length) % order.length];
-    const track = this.library.find(id);
-    if (!track) return;
-    const resume = automatic || this.player.isPlaying() || this.player.status() === 'loading';
-    if (id !== currentId) this.player.load(track);
-    else this.player.seek(0);
     if (resume && !this.lidOpen()) void this.player.play();
   }
 
-  private playOrder(currentId: string): readonly string[] {
-    if (!this.shuffle()) {
-      // Library order, whatever order tracks were queued in.
-      const queued = new Set(this.ids());
-      return this.library
-        .tracks()
-        .filter((t) => queued.has(t.id))
-        .map((t) => t.id);
+  /** False when there is nothing more to play. */
+  private advanceInLibrary(step: 1 | -1, automatic: boolean): boolean {
+    const order = this.playOrder();
+    const index = order.indexOf(this.anchor);
+    // Going back from a queued track returns to the one it interrupted.
+    const interrupted = step === -1 && this.player.track()?.id !== this.anchor && index !== -1;
+    const target = interrupted ? index : index + step;
+    const wraps = target < 0 || target >= order.length;
+    const track = this.library.find(order[(target + order.length) % order.length] ?? null);
+    if (!track || (wraps && automatic && !this.repeat())) {
+      if (automatic) this.player.stop();
+      return false;
     }
+    this.anchor = track.id;
+    if (track.id === this.player.track()?.id) this.player.seek(0);
+    else this.player.load(track);
+    return true;
+  }
+
+  private playOrder(): readonly string[] {
+    const ids = this.library.tracks().map((t) => t.id);
+    if (!this.shuffle()) return ids;
     if (!this.order.length) {
-      const rest = this.ids().filter((id) => id !== currentId);
+      const rest = ids.filter((id) => id !== this.anchor);
       for (let i = rest.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [rest[i], rest[j]] = [rest[j], rest[i]];
       }
-      this.order = this.isQueued(currentId) ? [currentId, ...rest] : rest;
+      this.order = ids.includes(this.anchor) ? [this.anchor, ...rest] : rest;
     }
     return this.order;
   }

@@ -7,12 +7,14 @@ export interface EqChange {
   readonly db: number;
 }
 
-const COLUMN = 44.1;
+/** First column and spacing: eleven columns with the preamp, ten without. */
+const WITH_PREAMP = { start: 7, step: 44.1 };
+const BANDS_ONLY = { start: -27, step: 47.5 };
 const ZERO_Y = 100.5;
 const LEVELS = [12, 9, 6, 3, 0, -3, -6, -9, -12];
 const yFor = (db: number) => ZERO_Y - db * 4;
 const label = (hz: number) => (hz >= 1000 ? `${hz / 1000}k` : String(hz));
-const signed = (db: number) => (db > 0 ? `+${db}` : String(db).replace('-', '−'));
+export const signed = (db: number) => (db > 0 ? `+${db}` : String(db).replace('-', '−'));
 
 /** Bead plot of the preamp and ten bands. Each bead is 3 dB; the centre row is 0. */
 @Component({
@@ -25,12 +27,13 @@ export class EqPlot {
   readonly settings = input.required<EqSettings>();
   readonly editable = input(false);
   readonly curve = input(false);
+  /** Draws the preamp as a column of its own. Otherwise it only starts the curve. */
+  readonly preamp = input(false);
   readonly change = output<EqChange>();
 
-  protected readonly levels = LEVELS;
-
-  protected readonly columns = computed(() => {
+  private readonly all = computed(() => {
     const { preamp, gains } = this.settings();
+    const { start, step } = this.preamp() ? WITH_PREAMP : BANDS_ONLY;
     return [preamp, ...gains].map((db, i) => {
       const steps = Math.round(db / GAIN_STEP);
       return {
@@ -38,7 +41,7 @@ export class EqPlot {
         name: i === 0 ? 'pre' : label(BANDS[i - 1]),
         db,
         text: signed(db),
-        x: 7 + i * COLUMN,
+        x: start + i * step,
         beads: LEVELS.map((level) => {
           const k = level / GAIN_STEP;
           const on = k === 0 || (k > 0 ? k <= steps : k >= steps && steps < 0);
@@ -48,9 +51,11 @@ export class EqPlot {
     });
   });
 
+  protected readonly columns = computed(() => (this.preamp() ? this.all() : this.all().slice(1)));
+
   /** Smooth line through the column values (Catmull-Rom as cubic Béziers). */
   protected readonly path = computed(() => {
-    const p = this.columns().map((c) => [c.x, yFor(c.db)]);
+    const p = this.all().map((c) => [c.x, yFor(c.db)]);
     return p.slice(1).reduce((d, end, i) => {
       const [a, b, after] = [p[i - 1] ?? p[i], p[i], p[i + 2] ?? end];
       const c1 = [b[0] + (end[0] - a[0]) / 6, b[1] + (end[1] - a[1]) / 6];
@@ -59,7 +64,7 @@ export class EqPlot {
     }, `M${p[0]}`);
   });
 
-  protected readonly points = computed(() => this.columns().map((c) => ({ x: c.x, y: yFor(c.db) })));
+  protected readonly points = computed(() => this.all().map((c) => ({ x: c.x, y: yFor(c.db) })));
 
   protected set(band: number | null, db: number): void {
     if (this.editable()) this.change.emit({ band, db: Math.max(-MAX_GAIN, Math.min(MAX_GAIN, db)) });

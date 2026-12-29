@@ -7,14 +7,15 @@
       <h1><span class="strong">1.2 m/s</span>, an audio object</h1>
       <nav>
         <a class="link from-tablet" href="#library">Library</a>
-        <button
-          type="button"
-          class="mark"
-          [attr.aria-label]="appearance.theme() === 'dark' ? 'Use light theme' : 'Use dark theme'"
-          (click)="appearance.toggleTheme()"
-        ></button>
+        <app-theme-toggle />
       </nav>
     </header>
+    @if (appearance.grid()) {
+      <p class="grid-spec spec">
+        <span class="from-tablet">12</span><span class="only-mobile">4</span> columns · gutter 20 · margin 20 · baseline
+        12
+      </p>
+    }
 
     <app-disc
       class="disc"
@@ -23,7 +24,6 @@
       [discNumber]="playback.trackNumber() || 1"
       [state]="discState()"
       [interactive]="!preview.song()"
-      [construction]="appearance.grid()"
       (station)="playback.seekStation($event)"
       (lid)="playback.toggleLid()"
     />
@@ -90,14 +90,15 @@
     <app-add-audio class="add" />
 
     <a class="link explore" href="#equalizer"
-      ><span class="from-tablet">Set the sound, then read</span><span class="only-mobile">Then read</span> ↓</a
+      ><span class="from-tablet">Set the sound, then read</span><span class="only-mobile">Then read</span>
+      <span class="arrow" aria-hidden="true">↓</span></a
     >
-    <div class="grid-toggle">
-      @if (appearance.grid()) {
-        <p class="spec from-tablet">{{ gridSpec() }}</p>
-      }
-      <app-pill label="Grid" [pressed]="appearance.grid()" (press)="appearance.toggleGrid()" />
-    </div>
+    <app-pill
+      class="grid-toggle only-mobile"
+      label="Grid"
+      [pressed]="appearance.grid()"
+      (press)="appearance.toggleGrid()"
+    />
     <p class="note from-tablet">Local files stay in your browser</p>
   </div>
 
@@ -106,11 +107,15 @@
       <app-eq-gallery id="equalizer" class="block" />
       <app-disc-section class="block" />
       <app-stations-section class="block" />
-      <app-library-table id="library" class="block" />
+      <app-library-table #libraryTable id="library" class="block" />
       <app-discover-section id="discover" class="block" />
     }
   </div>
 </main>
+
+<div class="grid-dock from-tablet">
+  <app-pill label="Grid" [pressed]="appearance.grid()" (press)="appearance.toggleGrid()" />
+</div>
 
 <footer>
   @if (library.hasDemos()) {
@@ -118,9 +123,6 @@
       Music: Riding Alone For Thousands Of Miles, Brick City Love Song (Bad Panda 018), CC BY-NC-SA 3.0
     </p>
   }
-  <a class="link top" href="#top">Back to top ↑</a>
-  <div class="grid-toggle from-tablet">
-    <app-pill label="Grid" [pressed]="appearance.grid()" (press)="appearance.toggleGrid()" />
-  </div>
+  <a class="link top" href="#top">Back to top <span class="arrow" aria-hidden="true">↑</span></a>
   <p class="note from-tablet">Local files stay in your browser</p>
 </footer>

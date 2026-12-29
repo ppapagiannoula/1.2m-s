@@ -44,6 +44,10 @@ export class CollectionService {
     return this.has(songKey(id));
   }
 
+  hasTrack(id: string): boolean {
+    return this.has(trackKey(id));
+  }
+
   /** Appends the songs not already there and returns how many that was. */
   add(songs: readonly CatalogSong[]): number {
     const fresh = songs.filter((s) => !this.hasSong(s.id)).map(fromSong);
@@ -65,6 +69,10 @@ export class CollectionService {
 
   remove(key: string): void {
     if (this.has(key)) this.commit(this.list().filter((i) => i.key !== key));
+  }
+
+  removeTrack(id: string): void {
+    this.remove(trackKey(id));
   }
 
   /** Moves an item to a position, clamped to the list. */
