@@ -19,11 +19,11 @@ Needs Node 24 (or 20.19+ / 22.12+).
 
 ## What works
 
-- Play, pause, stop, previous, next, shuffle, repeat, seek (24 stations), volume, lid.
+- Play, pause, stop, previous, next, shuffle, repeat one song, seek (24 stations), volume, lid.
 - Import MP3 files (picker or drag and drop) or a direct audio URL. Imports are kept in IndexedDB and never uploaded.
 - Ten-band equalizer with preamp on the Web Audio API: eight presets, an editable Custom curve, and your own named presets saved in the browser.
 - Queue: tracks you queue in the Library table play next, then the library carries on in order. Light and dark themes. Ctrl+G shows the design grid. Space plays or pauses.
-- **Your disc** (section 05): a playlist mixing Apple Music songs and your library tracks ("To disc" in the Library table). Reorder, name it, add a note and a cover, and share it as a link. For an imported file you can confirm its Apple Music match, so the link carries the 30-second preview and store link; unmatched files go by name only.
+- **Your disc** (section 05): a playlist mixing Apple Music songs and your library tracks ("To disc" in the Library table). Reorder, name it, add a note, and share it as a link. For an imported file you can confirm its Apple Music match, so the link carries the 30-second preview and store link; unmatched files go by name only.
 - **Apple Music search:** songs, albums and artists, with 30-second previews that play on the main disc.
 - **Storage:** Add audio shows what imported files take up in the browser and can remove them all.
 - **Stations:** the current track in six equal parts, with the playing part marked. Click a caption to play that part, a bead to seek, a lid to open it.

@@ -17,8 +17,6 @@ export type MixItem =
 export interface MixDetails {
   readonly name: string;
   readonly note: string;
-  /** Key of the item whose artwork is the cover. */
-  readonly cover: string;
 }
 
 export const itemTitle = (item: MixItem): string => (item.kind === 'apple' ? item.song.title : item.title);

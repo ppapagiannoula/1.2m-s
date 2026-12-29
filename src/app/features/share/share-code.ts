@@ -9,8 +9,6 @@ export type SharedEntry = { readonly title: string; readonly artist: string } & 
 export interface SharedDisc {
   readonly name: string;
   readonly note: string;
-  /** Index of the cover entry. */
-  readonly cover: number;
   readonly entries: readonly SharedEntry[];
 }
 
@@ -26,7 +24,7 @@ export function encodeDisc(disc: SharedDisc): string {
     const ref = e.kind === 'url' ? e.url : e.kind === 'file' ? '' : e.id;
     return [e.kind, ref, e.title, e.artist];
   });
-  const json = JSON.stringify({ v: 1, n: disc.name, m: disc.note, c: disc.cover, i: rows });
+  const json = JSON.stringify({ v: 1, n: disc.name, m: disc.note, i: rows });
   const binary = Array.from(new TextEncoder().encode(json), (b) => String.fromCharCode(b)).join('');
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
@@ -51,12 +49,11 @@ export function decodeDisc(code: string): SharedDisc | null {
   try {
     const binary = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
     const json = new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
-    const data = JSON.parse(json) as { v?: unknown; n?: unknown; m?: unknown; c?: unknown; i?: unknown };
+    const data = JSON.parse(json) as { v?: unknown; n?: unknown; m?: unknown; i?: unknown };
     if (data?.v !== 1 || !Array.isArray(data.i)) return null;
     const entries = data.i.slice(0, MAX_SHARED).flatMap(toEntry);
     if (!entries.length) return null;
-    const cover = Number.isInteger(data.c) ? (data.c as number) : 0;
-    return { name: text(data.n, MAX_NAME), note: text(data.m, MAX_NOTE), cover, entries };
+    return { name: text(data.n, MAX_NAME), note: text(data.m, MAX_NOTE), entries };
   } catch {
     return null;
   }

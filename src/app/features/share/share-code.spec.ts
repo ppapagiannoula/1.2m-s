@@ -4,7 +4,6 @@ describe('share code', () => {
   const disc: SharedDisc = {
     name: 'Δίσκος ♫',
     note: 'for the road',
-    cover: 1,
     entries: [
       { kind: 'file', title: 'Mine', artist: 'Local file' },
       { kind: 'apple', id: 7, title: 'Song', artist: 'Artist' },

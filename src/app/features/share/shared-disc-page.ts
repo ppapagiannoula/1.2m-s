@@ -48,7 +48,6 @@ export class SharedDiscPage {
       song: entry.kind === 'apple' ? this.songs().get(entry.id) : undefined,
     })),
   );
-  protected readonly cover = computed(() => this.rows()[this.disc()?.cover ?? 0]?.song?.artworkUrl ?? '');
 
   protected readonly copied = signal('');
   /** The total is only given once every length is known. */

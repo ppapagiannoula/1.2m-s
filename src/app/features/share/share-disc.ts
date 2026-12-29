@@ -6,7 +6,7 @@ import { MusicLibraryService } from '../library/services/music-library.service';
 import { copyLink } from './copy-link';
 import { MAX_NAME, MAX_NOTE, MAX_SHARED, SharedEntry, encodeDisc } from './share-code';
 
-/** Name the disc, add a note, pick a cover, then share or copy the link. */
+/** Name the disc, add a note, then share or copy the link. */
 @Component({
   selector: 'app-share-disc',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,15 +34,6 @@ import { MAX_NAME, MAX_NOTE, MAX_SHARED, SharedEntry, encodeDisc } from './share
         [value]="collection.details().note"
         (input)="set('note', note.value)"
       ></textarea>
-    </div>
-    <div class="field">
-      <label for="disc-cover">Cover</label>
-      <select #cover id="disc-cover" (change)="set('cover', cover.value)">
-        @for (item of collection.items(); track item.key) {
-          <option [value]="item.key" [selected]="item.key === collection.details().cover">{{ title(item) }}</option>
-        }
-      </select>
-      <span class="change" aria-hidden="true">Change</span>
     </div>
 
     @if (localFiles()) {
@@ -92,7 +83,6 @@ import { MAX_NAME, MAX_NOTE, MAX_SHARED, SharedEntry, encodeDisc } from './share
     }
 
     label,
-    .change,
     .hint {
       opacity: 0.6;
     }
@@ -102,29 +92,11 @@ import { MAX_NAME, MAX_NOTE, MAX_SHARED, SharedEntry, encodeDisc } from './share
     }
 
     input,
-    textarea,
-    select {
+    textarea {
       @include m.text-field;
       padding-block: 2px 3px;
       resize: none;
       field-sizing: content;
-    }
-
-    select {
-      padding-right: 48px;
-      cursor: pointer;
-      text-overflow: ellipsis;
-    }
-
-    option {
-      background: var(--paper);
-    }
-
-    .change {
-      position: absolute;
-      right: 0;
-      bottom: 4px;
-      pointer-events: none;
     }
 
     .hint {
@@ -163,7 +135,6 @@ import { MAX_NAME, MAX_NOTE, MAX_SHARED, SharedEntry, encodeDisc } from './share
 export class ShareDisc {
   protected readonly collection = inject(CollectionService);
   private readonly library = inject(MusicLibraryService);
-  protected readonly title = itemTitle;
   protected readonly maxName = MAX_NAME;
   protected readonly maxNote = MAX_NOTE;
   protected readonly maxShared = MAX_SHARED;
@@ -175,14 +146,10 @@ export class ShareDisc {
 
   /** Always describes the disc as it is now. */
   protected readonly link = computed(() => {
-    const { name, note, cover } = this.collection.details();
+    const { name, note } = this.collection.details();
     const code = encodeDisc({
       name,
       note,
-      cover: Math.max(
-        0,
-        this.collection.items().findIndex((i) => i.key === cover),
-      ),
       entries: this.entries(),
     });
     return new URL(`disc#${code}`, document.baseURI).href;
@@ -192,7 +159,7 @@ export class ShareDisc {
 
   private readonly entries = computed(() => this.collection.items().map((item) => this.entry(item)));
 
-  protected set(field: 'name' | 'note' | 'cover', value: string): void {
+  protected set(field: 'name' | 'note', value: string): void {
     this.collection.describe({ [field]: value });
     this.status.set('');
   }

@@ -18,9 +18,7 @@ const isItems = (v: unknown): v is MixItem[] =>
   );
 
 const isDetails = (v: unknown): v is MixDetails =>
-  typeof (v as MixDetails)?.name === 'string' &&
-  typeof (v as MixDetails)?.note === 'string' &&
-  typeof (v as MixDetails)?.cover === 'string';
+  typeof (v as MixDetails)?.name === 'string' && typeof (v as MixDetails)?.note === 'string';
 
 const fromSong = (song: CatalogSong): MixItem => ({ kind: 'apple', key: songKey(song.id), song });
 
@@ -29,7 +27,7 @@ const fromSong = (song: CatalogSong): MixItem => ({ kind: 'apple', key: songKey(
 export class CollectionService {
   private readonly preferences = inject(PreferencesService);
   private readonly list = signal<readonly MixItem[]>(this.restore());
-  private readonly meta = signal(this.preferences.read('mix-details', { name: '', note: '', cover: '' }, isDetails));
+  private readonly meta = signal(this.preferences.read('mix-details', { name: '', note: '' }, isDetails));
   private readonly keys = computed(() => new Set(this.list().map((i) => i.key)));
 
   readonly items = this.list.asReadonly();

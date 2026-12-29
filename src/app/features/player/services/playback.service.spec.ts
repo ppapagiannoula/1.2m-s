@@ -70,13 +70,26 @@ describe('PlaybackService', () => {
     expect(audio.paused).toBe(false);
   });
 
-  it('stops at the end when repeat is off', () => {
+  it('stops after the last track', () => {
     playback.playTrack('c');
-    playback.toggleRepeat();
     audio.emit('ended');
 
     expect(current()).toBe('c');
     expect(audio.paused).toBe(true);
+  });
+
+  it('repeats the current song, ahead of the queue, until Next is pressed', () => {
+    playback.playTrack('b');
+    playback.enqueue('a');
+    playback.toggleRepeat();
+    audio.currentTime = 200;
+    audio.emit('ended');
+    expect(current()).toBe('b');
+    expect(audio.currentTime).toBe(0);
+    expect(audio.paused).toBe(false);
+
+    playback.next();
+    expect(current()).toBe('a');
   });
 
   it('visits every track once while shuffling', () => {
@@ -88,6 +101,41 @@ describe('PlaybackService', () => {
     seen.push(current());
 
     expect([...seen].sort()).toEqual(['a', 'b', 'c']);
+  });
+
+  it('plays the rest of the shuffled round after a track picked by hand, then stops', () => {
+    playback.toggleShuffle();
+    playback.next();
+    const second = current();
+    const third = ['b', 'c'].find((id) => id !== second);
+
+    playback.playTrack('a');
+    audio.emit('ended');
+    expect(current()).toBe(third);
+    audio.emit('ended');
+    expect(current()).toBe(third);
+    expect(audio.paused).toBe(true);
+  });
+
+  it('mixes again each round, without playing a track twice in a row', () => {
+    playback.toggleShuffle();
+    const seen = [current()];
+    for (let i = 1; i < 60; i++) {
+      playback.next();
+      seen.push(current());
+    }
+    const rounds = Array.from({ length: 20 }, (_, i) => seen.slice(i * 3, i * 3 + 3));
+    expect(rounds.every((r) => new Set(r).size === 3)).toBe(true);
+    expect(seen.some((id, i) => id === seen[i - 1])).toBe(false);
+    expect(new Set(rounds.map((r) => r.join(''))).size).toBeGreaterThan(1);
+  });
+
+  it('remembers shuffle and repeat', () => {
+    playback.toggleShuffle();
+    playback.toggleRepeat();
+    const reopened = TestBed.runInInjectionContext(() => new PlaybackService());
+    expect(reopened.shuffle()).toBe(true);
+    expect(reopened.repeat()).toBe(true);
   });
 
   it('seeks to a station', () => {

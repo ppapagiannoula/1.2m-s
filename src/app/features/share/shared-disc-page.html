@@ -20,9 +20,6 @@
         <app-pill label="Copy link" (press)="copy()" />
         <p class="strong" role="status">{{ copied() }}</p>
       </div>
-      @if (cover()) {
-        <img class="cover" [src]="cover()" alt="Cover artwork" width="72" height="72" />
-      }
     </section>
 
     <section class="tracks" [attr.aria-busy]="loading()">
