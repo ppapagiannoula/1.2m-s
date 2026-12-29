@@ -6,18 +6,21 @@ export type Theme = 'light' | 'dark';
 
 const isTheme = (v: unknown): v is Theme => v === 'light' || v === 'dark';
 
-/** Theme and construction-grid view. */
+/** Theme (light until the visitor changes it) and construction-grid view. */
 @Injectable({ providedIn: 'root' })
 export class AppearanceService {
   private readonly document = inject(DOCUMENT);
   private readonly preferences = inject(PreferencesService);
 
-  readonly theme = signal<Theme>(this.preferences.read('theme', this.systemTheme(), isTheme));
+  readonly theme = signal<Theme>(this.preferences.read<Theme>('theme', 'light', isTheme));
   readonly grid = signal(false);
 
   constructor() {
     effect(() => {
-      this.document.documentElement.dataset['theme'] = this.theme();
+      const theme = this.theme();
+      this.document.documentElement.dataset['theme'] = theme;
+      // The tab icon is the theme button's mark, so it changes with it.
+      this.document.querySelector('link[rel=icon]')?.setAttribute('href', `icons/favicon-${theme}.svg`);
     });
   }
 
@@ -28,9 +31,5 @@ export class AppearanceService {
 
   toggleGrid(): void {
     this.grid.update((on) => !on);
-  }
-
-  private systemTheme(): Theme {
-    return this.document.defaultView?.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
 }

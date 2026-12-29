@@ -41,7 +41,7 @@ export class MusicLibraryService {
   private initialised: Promise<void> | undefined;
 
   readonly tracks = this.items.asReadonly();
-  /** Demo tracks are only in the library once the visitor asks for them. */
+  /** Demo tracks are in the library from the first visit, until the visitor removes them. */
   readonly hasDemos = computed(() => this.items().some((t) => t.origin === 'sample'));
   readonly isImporting = computed(() => this.pending() > 0);
   readonly isLoading = signal(true);
@@ -55,7 +55,7 @@ export class MusicLibraryService {
     return this.items().find((t) => t.id === id);
   }
 
-  /** Restores what was imported earlier, and the demo tracks if they were added. Safe to call more than once. */
+  /** Restores what was imported earlier, and the demo tracks unless they were removed. Safe to call more than once. */
   init(): Promise<void> {
     this.initialised ??= this.load();
     return this.initialised;
@@ -163,7 +163,7 @@ export class MusicLibraryService {
   }
 
   private async load(): Promise<void> {
-    if (this.preferences.read('demos', false, isBoolean)) await this.loadDemos();
+    if (this.preferences.read('demos', true, isBoolean)) await this.loadDemos();
     try {
       const restored = (await this.store.all()).map((stored) => {
         if (!stored.blob) return this.toTrack(stored, stored.url ?? '');

@@ -31,7 +31,11 @@ describe('MusicLibraryService', () => {
     });
     localStorage.clear();
     library = TestBed.inject(MusicLibraryService);
-    await library.addDemos();
+    await library.init();
+  });
+
+  it('starts with the demo tracks', () => {
+    expect(library.hasDemos()).toBe(true);
   });
 
   it('adds and removes the demo tracks on request, keeping imports', async () => {

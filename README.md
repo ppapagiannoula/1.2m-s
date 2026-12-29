@@ -70,7 +70,7 @@ Uses the public [iTunes Search API](https://performance-partners.apple.com/searc
 
 ## Extending
 
-**Sample audio.** The demo album is added with “Free demo audio” (and taken out with “Remove demos”). It streams from the Internet Archive, so it needs a connection. Edit `src/app/features/library/data/sample-tracks.json`, or regenerate it from another item (file names must start with the track number):
+**Sample audio.** Six demo songs are in the library from the first visit. “Remove demos” takes them out and “Free demo audio” brings them back. It streams from the Internet Archive, so it needs a connection. Edit `src/app/features/library/data/sample-tracks.json`, or regenerate it from another item (file names must start with the track number):
 
 ```
 node scripts/fetch-sample-library.mjs <archive-identifier> "<album>" "<licence>"
